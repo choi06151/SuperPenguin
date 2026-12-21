@@ -14,6 +14,10 @@ namespace SkyCastle.Domain
 
         public Player(PlayerSnapshot snapshot) => Restore(snapshot);
 
+        public SlideLayout Layout { get; } = new SlideLayout();
+
+        public RampLayout Ramp { get; } = new RampLayout();
+
         public long Money { get; private set; }
         public long Intel { get; private set; }
         public int Version { get; private set; }
@@ -46,24 +50,35 @@ namespace SkyCastle.Domain
             Intel = snapshot.Intel;
             Version = snapshot.Version;
             Copy(snapshot.Upgrades, _upgrades);
+            Layout.ReadFrom(snapshot.Upgrades);
+            Ramp.ReadFrom(snapshot.Upgrades);
             Copy(snapshot.Helpers, _helpers);
         }
 
-        public PlayerSnapshot ToSnapshot() => new PlayerSnapshot
+        public PlayerSnapshot ToSnapshot()
         {
-            Money = Money,
-            Intel = Intel,
-            Version = Version,
-            Upgrades = new Dictionary<string, int>(_upgrades),
-            Helpers = new Dictionary<string, int>(_helpers),
-        };
+            var upgrades = new Dictionary<string, int>(_upgrades);
+            Layout.WriteTo(upgrades);
+            Ramp.WriteTo(upgrades);
+            return new PlayerSnapshot
+            {
+                Money = Money,
+                Intel = Intel,
+                Version = Version,
+                Upgrades = upgrades,
+                Helpers = new Dictionary<string, int>(_helpers),
+            };
+        }
 
         private static void Copy(Dictionary<string, int> from, Dictionary<string, int> to)
         {
             to.Clear();
             foreach (var pair in from)
             {
-                to[pair.Key] = pair.Value;
+                if (!SlideLayout.IsLayoutKey(pair.Key) && !RampLayout.IsLayoutKey(pair.Key))
+                {
+                    to[pair.Key] = pair.Value;
+                }
             }
         }
     }

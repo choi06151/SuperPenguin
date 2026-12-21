@@ -2,7 +2,8 @@
 create table upgrades (
   id text primary key, category text not null, name text not null,
   base_cost bigint not null, cost_growth double precision not null,
-  max_level int not null, effect_per_level double precision not null);
+  max_level int not null, effect_per_level double precision not null,
+  unlock_intel bigint not null default 0);
 
 create table drop_items (
   id text primary key, name text not null, money bigint not null, intel bigint not null,
