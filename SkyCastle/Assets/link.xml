@@ -4,6 +4,5 @@
   <assembly fullname="SkyCastle.Infrastructure" preserve="all"/>
   <assembly fullname="SkyCastle.Presentation" preserve="all"/>
   <assembly fullname="SkyCastle.InGame" preserve="all"/>
-  <assembly fullname="SkyCastle.Shared" preserve="all"/>
   <assembly fullname="SkyCastle.Bootstrap" preserve="all"/>
 </linker>

@@ -1,1 +1,1 @@
-{ "name": "SkyCastle.Presentation", "rootNamespace": "SkyCastle.Presentation", "references": ["SkyCastle.Domain", "SkyCastle.Application", "SkyCastle.Shared", "UnityEngine.UI"] }
+{ "name": "SkyCastle.Presentation", "rootNamespace": "SkyCastle.Presentation", "references": ["SkyCastle.Domain", "SkyCastle.Application", "UnityEngine.UI"] }

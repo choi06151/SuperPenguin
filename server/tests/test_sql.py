@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         assert call("select enhance_talisman(%s,1)", user)["error"] == "VERSION_CONFLICT"
 
         ranking = call("select get_ranking(%s)", user)
-        assert ranking["me"]["university"] == "서운대" and len(ranking["top"]) == 1
+        assert ranking["me"]["university"] == "구름 위" and len(ranking["top"]) == 1
 
         db.execute("update game_config set value='2000-01-01T00:00:00Z' where key='exam_at'")
         assert save(2, 4000, 7000)["intel"] == 7000                       # 재수 모드: 저장은 됨

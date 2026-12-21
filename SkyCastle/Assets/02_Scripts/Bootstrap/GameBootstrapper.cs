@@ -1,10 +1,8 @@
 using SkyCastle.Domain;
 using SkyCastle.InGame;
 using SkyCastle.Presentation;
-using SkyCastle.Shared;
 using SkyCastle.UseCases;
 using UnityEngine;
-using Random = System.Random;
 
 namespace SkyCastle.Bootstrap
 {
@@ -13,9 +11,8 @@ namespace SkyCastle.Bootstrap
     {
         public const string SceneName = "Game";
 
-        [SerializeField] private Stage _stage;
-        [SerializeField] private GamePresenter _presenter;
-        [SerializeField] private SynthSoundPlayer _sound;
+        [SerializeField] private FlightDirector _director;
+        [SerializeField] private GameView _view;
 
         private async void Start()
         {
@@ -30,11 +27,25 @@ namespace SkyCastle.Bootstrap
                 state = await new SessionService(backend).StartAsync(null, null, null, false);
             }
 
-            var rules = new GameRules(state, new Random());
-            _stage.Initialize(rules, rules, _sound);
-            _presenter.Initialize(state, rules, new ProgressService(backend, state),
-                new ExamService(backend.Catalog, state), _sound, _stage.Mom);
-            _stage.Mom.Say("화면을 눌러\n나무를 쳐!", MomFace.Happy, 5);
+            var rules = new FlightRules(state);
+            var presenter = new GamePresenter(_view, state, rules, new ShopService(state),
+                new ProgressService(backend, state));
+
+            _director.Initialize(rules, rules);
+            _director.Progressed += presenter.ShowDistance;
+            _director.Finished += presenter.ShowResult;
+            _view.Bind(async () =>
+            {
+                presenter.ShowFlying();
+                await _director.LaunchAsync();
+            }, id =>
+            {
+                presenter.Buy(id);
+                _director.ResetStage();
+            });
+            _view.SetFlying(false);
+            _view.ShowMessage("발사를 눌러 펭귄을 보내자!");
+            presenter.Refresh();
         }
     }
 }
