@@ -1,0 +1,7 @@
+id,category,name,base_cost,cost_growth,max_level,effect_per_level
+power,hit,파워,50,1.15,50,1
+speed,hit,속도,80,1.18,20,0.04
+variety,tree,품종,500,4,4,1
+luck,tree,행운,200,1.2,30,0.02
+head,student,대두,60,1.15,30,0.02
+memory,student,암기력,40,1.15,100,0.1
