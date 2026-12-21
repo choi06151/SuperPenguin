@@ -1,5 +1,6 @@
 -- 초기 밸런스 값. 플레이하며 Table Editor에서 고친다.
--- upgrades의 milestone 행은 상품이 아니다: 누적 max_level 레벨마다 획득량 effect_per_level배.
+-- upgrades: rule 행은 기본 수치(effect_per_level), target 행은 부술 대상(base_cost=보상, effect_per_level=필요 속도).
+-- universities: 높이(m) 목표 지점.
 insert into drop_items values
  ('apple','사과',50,5,100,0,'none'),
  ('golden_apple','황금 사과',500,50,5,1,'none'),
@@ -7,13 +8,12 @@ insert into drop_items values
  ('megaphone','메가폰',600,300,15,3,'magnet'),
  ('chair','의자',2500,1500,5,4,'big_head');
 insert into upgrades values
- ('power','hit','파워',100,1.15,200,1),
- ('speed','hit','속도',200,1.5,12,0.065),
- ('variety','tree','품종',1000,8,4,1),
- ('luck','tree','행운',300,1.3,50,0.15),
- ('head','student','대두',100,1.35,30,0.022),
- ('memory','student','암기력',80,1.15,220,0.3),
- ('milestone','rule','누적 레벨 보너스',0,1,10,1.2);
+   ('length', 'slide', '슬라이드 연장', 20, 2.57, 40, 0.3),
+  ('water', 'slide', '물살 강화', 20, 2.57, 40, 0.26),
+  ('ramp', 'slide', '점프대 개조', 20, 2.57, 40, 0.28),
+  ('body', 'penguin', '펭귄 개조', 20, 2.57, 40, 0.24),
+  ('base_distance', 'rule', '기본 비행 거리', 0, 1, 0, 8),
+  ('money_per_meter', 'rule', '이동 1m당 돈', 0, 1, 0, 5);
 insert into helpers values
  ('squirrel','다람쥐',400,1.15,2,3),
  ('monk','스님',2000,1.15,2,150),
@@ -31,26 +31,14 @@ insert into talisman_levels values
  (9,2000000,0.3,35),
  (10,5000000,0.2,80);
 insert into universities values
- ('sleepy','졸려대',0),
- ('late','늦잠대',200),
- ('tardy','지각대',1000),
- ('seoun','서운대',5000),
- ('sorry','아쉽대',30000),
- ('academy','재수학원 부설대',200000),
- ('national','지방 국립대',1000000),
- ('train','통학 3시간대',10000000),
- ('edge','수도권 끝자락대',80000000),
- ('lastbus','인서울 막차대',500000000),
- ('inseoul','인서울',3000000000),
- ('sign','간판대',20000000000),
- ('seoul','서울대',100000000000),
- ('oxford','옥스퍼드',800000000000),
- ('harvard','하버드',5000000000000),
- ('cambridge','케임브리지',30000000000000),
- ('mars','화성대',200000000000000),
- ('space','우주대',1500000000000000),
- ('god','공부의 신 대학',10000000000000000),
- ('newton','뉴턴대',50000000000000000);
+   ('beach', '워터파크', 0),
+  ('sky', '하늘', 100),
+  ('cloud', '구름 위', 1000),
+  ('stratosphere', '성층권', 30000),
+  ('space', '우주', 100000),
+  ('moon', '달', 384000000),
+  ('solar', '태양계 밖', 15000000000000),
+  ('galaxy', '은하계 탈출', 1000000000000000);
 insert into game_config values
  ('exam_at','2026-12-24T18:00:00+09:00'),
  ('max_intel_per_sec','100000000000000000'),

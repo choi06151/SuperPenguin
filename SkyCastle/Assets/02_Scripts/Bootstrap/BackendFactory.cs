@@ -11,7 +11,7 @@ namespace SkyCastle.Bootstrap
         {
             var client = new ApiClient(ServerUrl);
             return new Backend(new HttpAuthGateway(client), new HttpCatalogRepository(client),
-                new HttpPlayerRepository(client), new HttpTalismanGateway(client),
+                new HttpPlayerRepository(client),
                 new HttpLeaderboardRepository(client));
         }
 
@@ -19,7 +19,7 @@ namespace SkyCastle.Bootstrap
         {
             var offline = new OfflineGateway();
             var catalog = new HttpCatalogRepository(new ApiClient(ServerUrl));
-            return new Backend(offline, catalog, offline, offline, offline);
+            return new Backend(offline, catalog, offline, offline);
         }
     }
 }

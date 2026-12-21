@@ -1,17 +1,11 @@
 namespace SkyCastle.Domain
 {
-    /// <summary>InGame이 읽는 수치. InGame은 재화를 직접 만지지 않는다.</summary>
+    /// <summary>인게임이 읽는 게임 상태.</summary>
     public interface IStageStats
     {
-        int DropsPerPunch { get; }
-        float PunchCooldown { get; }
-        double HeadHitRate { get; }
-        float HeadScale { get; }
-        int PowerLevel { get; }
-        int VarietyLevel { get; }
-        int HelperLevel(string id);
-        HelperDefinition FindHelper(string id);
-        DropDefinition RollDrop();
-        bool RollHeadHit();
+        long FlightDistance { get; }
+        int UpgradeLevel(string id);
+        /// <summary>해당 거리가 속한 구간 번호. 0부터.</summary>
+        int ZoneIndex(double distance);
     }
 }

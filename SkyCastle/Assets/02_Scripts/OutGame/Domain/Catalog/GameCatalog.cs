@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace SkyCastle.Domain
 {
@@ -16,18 +15,5 @@ namespace SkyCastle.Domain
         public DateTimeOffset ServerNow { get; set; }
 
         public UpgradeDefinition FindUpgrade(string id) => Upgrades.Find(x => x.Id == id);
-
-        public HelperDefinition FindHelper(string id) => Helpers.Find(x => x.Id == id);
-
-        public TalismanDefinition FindTalisman(int level) => TalismanLevels.Find(x => x.Level == level);
-
-        public UniversityDefinition UniversityFor(long intel) =>
-            Universities.Where(x => x.MinIntel <= intel).OrderByDescending(x => x.MinIntel).First();
-
-        public UniversityDefinition NextUniversity(long intel) =>
-            Universities.Where(x => x.MinIntel > intel).OrderBy(x => x.MinIntel).FirstOrDefault();
-
-        /// <summary>지금까지 넘은 합격선의 개수.</summary>
-        public int UniversityTier(long intel) => Universities.Count(x => x.MinIntel <= intel);
     }
 }
