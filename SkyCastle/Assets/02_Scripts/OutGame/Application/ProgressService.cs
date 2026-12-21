@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SkyCastle.UseCases
 {
-    /// <summary>저장, 부적, 랭킹. 서버 요청은 한 번에 하나만 보낸다.</summary>
+    /// <summary>저장과 랭킹 조회. 서버 요청은 한 번에 하나만 보낸다.</summary>
     public sealed class ProgressService
     {
         private readonly Backend _backend;
@@ -22,7 +22,12 @@ namespace SkyCastle.UseCases
 
         public async Awaitable<bool> SaveAsync()
         {
-            await LockAsync();
+            while (_busy)
+            {
+                await Awaitable.NextFrameAsync();
+            }
+
+            _busy = true;
             try
             {
                 var saved = await _backend.Players.SaveAsync(_state.Player.ToSnapshot());
@@ -40,47 +45,10 @@ namespace SkyCastle.UseCases
             }
         }
 
-        /// <returns>판정 결과. 요청에 실패하면 null.</returns>
-        public async Awaitable<TalismanResult> EnhanceTalismanAsync()
-        {
-            if (!await SaveAsync())
-            {
-                return null;
-            }
-
-            await LockAsync();
-            try
-            {
-                var moneyAtRequest = _state.Player.Money;
-                var result = await _backend.Talisman.EnhanceAsync(_state.Player.Version);
-                _state.Player.ApplyTalisman(result.Player, moneyAtRequest);
-                return result;
-            }
-            catch (ServiceException exception)
-            {
-                await RecoverAsync(exception);
-                return null;
-            }
-            finally
-            {
-                _busy = false;
-            }
-        }
-
         public async Awaitable<Leaderboard> LoadLeaderboardAsync()
         {
             await SaveAsync();
             return await _backend.Leaderboard.LoadLeaderboardAsync();
-        }
-
-        private async Awaitable LockAsync()
-        {
-            while (_busy)
-            {
-                await Awaitable.NextFrameAsync();
-            }
-
-            _busy = true;
         }
 
         private async Awaitable RecoverAsync(ServiceException exception)

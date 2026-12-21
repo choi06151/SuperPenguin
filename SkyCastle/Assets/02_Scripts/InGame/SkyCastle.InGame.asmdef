@@ -1,1 +1,1 @@
-{ "name": "SkyCastle.InGame", "rootNamespace": "SkyCastle.InGame", "references": ["SkyCastle.Domain", "SkyCastle.Shared", "UnityEngine.UI"] }
+{ "name": "SkyCastle.InGame", "rootNamespace": "SkyCastle.InGame", "references": ["SkyCastle.Domain"] }

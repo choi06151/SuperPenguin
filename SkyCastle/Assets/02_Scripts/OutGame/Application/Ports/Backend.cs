@@ -4,19 +4,17 @@ namespace SkyCastle.UseCases
     public sealed class Backend
     {
         public Backend(IAuthGateway auth, ICatalogRepository catalog, IPlayerRepository players,
-            ITalismanGateway talisman, ILeaderboardRepository leaderboard)
+            ILeaderboardRepository leaderboard)
         {
             Auth = auth;
             Catalog = catalog;
             Players = players;
-            Talisman = talisman;
             Leaderboard = leaderboard;
         }
 
         public IAuthGateway Auth { get; }
         public ICatalogRepository Catalog { get; }
         public IPlayerRepository Players { get; }
-        public ITalismanGateway Talisman { get; }
         public ILeaderboardRepository Leaderboard { get; }
     }
 }

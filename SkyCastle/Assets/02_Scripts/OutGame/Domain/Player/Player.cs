@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace SkyCastle.Domain
 {
-    /// <summary>플레이어 애그리거트. 재화와 성장 상태는 이 클래스를 통해서만 바뀐다.</summary>
+    /// <summary>플레이어 애그리거트. 게임 규칙이 정해지면 여기에 동작을 추가한다.</summary>
     public sealed class Player
     {
         // 정수 넘침 방지. 서버가 받는 최대값(2^62)보다 작다.
@@ -17,19 +16,13 @@ namespace SkyCastle.Domain
 
         public long Money { get; private set; }
         public long Intel { get; private set; }
-        public int TalismanLevel { get; private set; }
         public int Version { get; private set; }
 
         public int UpgradeLevel(string id) => _upgrades.TryGetValue(id, out var level) ? level : 0;
 
-        public int HelperLevel(string id) => _helpers.TryGetValue(id, out var level) ? level : 0;
-
-        /// <summary>모든 강화와 조력자 레벨의 합.</summary>
-        public int TotalLevels => _upgrades.Values.Sum() + _helpers.Values.Sum();
+        public void RaiseUpgrade(string id) => _upgrades[id] = UpgradeLevel(id) + 1;
 
         public void EarnMoney(long amount) => Money = Math.Min(Limit, Money + Math.Clamp(amount, 0, Limit));
-
-        public void EarnIntel(long amount) => Intel = Math.Min(Limit, Intel + Math.Clamp(amount, 0, Limit));
 
         public bool TrySpend(long cost)
         {
@@ -42,25 +35,15 @@ namespace SkyCastle.Domain
             return true;
         }
 
-        public void RaiseUpgrade(string id) => _upgrades[id] = UpgradeLevel(id) + 1;
-
-        public void RaiseHelper(string id) => _helpers[id] = HelperLevel(id) + 1;
+        /// <summary>Intel 열은 이 게임에서 최고 거리(m)다.</summary>
+        public void RaiseBest(long distance) => Intel = Math.Max(Intel, Math.Min(Limit, distance));
 
         public void AcknowledgeSave(int version) => Version = version;
-
-        /// <summary>서버 판정을 반영한다. 요청 중에 번 돈은 남긴다.</summary>
-        public void ApplyTalisman(PlayerSnapshot result, long moneyAtRequest)
-        {
-            Money = result.Money + Math.Max(0, Money - moneyAtRequest);
-            TalismanLevel = result.TalismanLevel;
-            Version = result.Version;
-        }
 
         public void Restore(PlayerSnapshot snapshot)
         {
             Money = snapshot.Money;
             Intel = snapshot.Intel;
-            TalismanLevel = snapshot.TalismanLevel;
             Version = snapshot.Version;
             Copy(snapshot.Upgrades, _upgrades);
             Copy(snapshot.Helpers, _helpers);
@@ -70,7 +53,6 @@ namespace SkyCastle.Domain
         {
             Money = Money,
             Intel = Intel,
-            TalismanLevel = TalismanLevel,
             Version = Version,
             Upgrades = new Dictionary<string, int>(_upgrades),
             Helpers = new Dictionary<string, int>(_helpers),
