@@ -1,4 +1,4 @@
 id,name,unlock_cost,cost_growth,interval_sec,power
-squirrel,다람쥐,300,1.2,3,1
-monk,스님,2000,1.25,2,10
+squirrel,다람쥐,120,1.2,3,1
+monk,스님,900,1.25,2,10
 mom,엄마,8000,1.3,30,2
