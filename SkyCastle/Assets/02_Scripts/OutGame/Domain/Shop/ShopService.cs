@@ -18,13 +18,16 @@ namespace SkyCastle.Domain
             return (long)Math.Round(Math.Min(cost, Player.Limit));
         }
 
+        /// <summary>최고 거리가 해금 거리에 닿았는가.</summary>
+        public bool IsUnlocked(string id) => _state.Player.Intel >= Find(id).UnlockIntel;
+
         public bool IsMax(string id) => _state.Player.UpgradeLevel(id) >= Find(id).MaxLevel;
 
-        public bool CanBuy(string id) => !IsMax(id) && _state.Player.Money >= Cost(id);
+        public bool CanBuy(string id) => IsUnlocked(id) && !IsMax(id) && _state.Player.Money >= Cost(id);
 
         public bool TryBuy(string id)
         {
-            if (IsMax(id) || !_state.Player.TrySpend(Cost(id)))
+            if (!IsUnlocked(id) || IsMax(id) || !_state.Player.TrySpend(Cost(id)))
             {
                 return false;
             }

@@ -16,6 +16,8 @@ namespace SkyCastle.Presentation
 
         public void Bind(Action<string> buy) => _button.onClick.AddListener(() => buy(_itemId));
 
+        public void ShowLocked(string title, string hint) => Show(title, hint, false);
+
         public void Show(string title, string cost, bool enabled)
         {
             _title.text = title;

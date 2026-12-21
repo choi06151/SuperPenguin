@@ -9,5 +9,8 @@ namespace SkyCastle.Domain
         public double CostGrowth { get; set; }
         public int MaxLevel { get; set; }
         public double EffectPerLevel { get; set; }
+
+        /// <summary>이 거리(m)를 한 번이라도 넘어야 상점에 열린다. 상점의 같은 카테고리 안에서 항목이 차례로 열리게 한다.</summary>
+        public long UnlockIntel { get; set; }
     }
 }
