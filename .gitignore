@@ -13,3 +13,6 @@ SkyCastle/[Bb]uild*/
 .env
 __pycache__/
 .venv/
+
+# IDE
+.idea/
