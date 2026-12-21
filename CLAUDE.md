@@ -8,17 +8,21 @@
 
 - `SkyCastle/`: Unity 6000.3.22f1, URP 2D, 빌드 대상 Web
 - `server/`: FastAPI (Render 배포), Supabase (Auth + Postgres)
+- 배포 주소: https://skycastle-api.onrender.com (main에 푸시하면 자동 배포)
 
 ## Unity 규칙
 
-- 코드는 `SkyCastle/Assets/_Project/Scripts/` 아래에 둔다. 의존 방향은 InGame·OutGame → Domain → Data.
-- Domain은 MonoBehaviour를 쓰지 않는다.
-- 게임 코드는 `IGameBackend`로만 서버에 접근한다.
+- 코드는 `SkyCastle/Assets/02_Scripts/` 아래에 둔다. 구조는 `docs/세부계획서.md` 5장.
+- OutGame은 도메인 기반(Domain ← Application ← Infrastructure·Presentation), InGame은 컴포넌트 기반.
+- InGame은 `IStageStats`, `IRewardReceiver`로만 게임 상태를 읽고 바꾼다.
+- Domain은 UnityEngine을 참조하지 않는다. 구체 타입 생성은 Bootstrap에서 한다.
+- MS C# 컨벤션: 파일당 타입 하나, 접근 제한자 명시, private 필드 `_camelCase`, 비동기 메서드는 `Async` 접미사, 중괄호 생략 금지.
+- 서버 접근은 Application의 포트 인터페이스로만 한다.
 - 밸런스 수치는 코드에 상수로 넣지 않고 기획 데이터에서 읽는다.
 - WebGL: `Task.Run`, `System.Threading` 금지. 비동기는 `Awaitable`.
 - 반복 생성 오브젝트는 `ObjectPool`을 쓴다.
-- private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.
-- `.meta` 파일을 직접 만들거나 고치지 않는다.
+- UI와 무대 오브젝트는 코드로 만들지 않는다. 씬·프리팹에 배치하고 `[SerializeField]`로 연결한다. 사용자가 조정한 씬을 덮어쓰지 않는다.
+- `.meta` 파일을 직접 만들거나 고치지 않는다. 파일을 옮길 때는 `.meta`와 함께 옮긴다.
 - 코드 수정 후 Unity 컴파일 오류를 확인한다.
 
 ## 서버 규칙

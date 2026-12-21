@@ -1,0 +1,1 @@
+{ "name": "SkyCastle.Application", "rootNamespace": "SkyCastle.UseCases", "references": ["SkyCastle.Domain"] }

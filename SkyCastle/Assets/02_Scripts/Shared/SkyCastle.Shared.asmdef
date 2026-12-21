@@ -1,0 +1,1 @@
+{ "name": "SkyCastle.Shared", "rootNamespace": "SkyCastle.Shared", "references": ["UnityEngine.UI"] }

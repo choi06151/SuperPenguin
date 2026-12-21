@@ -1,0 +1,1 @@
+{ "name": "SkyCastle.Bootstrap", "rootNamespace": "SkyCastle.Bootstrap", "references": ["SkyCastle.Domain", "SkyCastle.Application", "SkyCastle.Infrastructure", "SkyCastle.Presentation", "SkyCastle.InGame", "SkyCastle.Shared", "UnityEngine.UI", "Unity.InputSystem"] }

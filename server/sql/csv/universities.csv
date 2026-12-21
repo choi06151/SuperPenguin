@@ -2,7 +2,7 @@ id,name,min_intel
 sleepy,졸려대,0
 seoun,서운대,1000
 national,지방 국립대,10000
-inseoul,인서울,50000
-seoul,서울대,200000
-harvard,하버드,1000000
-newton,뉴턴대,10000000
+inseoul,인서울,100000
+seoul,서울대,1000000
+harvard,하버드,10000000
+newton,뉴턴대,120000000
