@@ -11,8 +11,8 @@ namespace SkyCastle.EditorTools
         public static void Build()
         {
             PlayerSettings.productName = "SkyCastle";
-            PlayerSettings.defaultWebScreenWidth = 1280;
-            PlayerSettings.defaultWebScreenHeight = 720;
+            PlayerSettings.defaultWebScreenWidth = 540;
+            PlayerSettings.defaultWebScreenHeight = 960;
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true; // itch.io에서 로딩이 멈추지 않도록
 

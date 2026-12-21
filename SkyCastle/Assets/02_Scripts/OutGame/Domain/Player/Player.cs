@@ -1,11 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SkyCastle.Domain
 {
     /// <summary>플레이어 애그리거트. 재화와 성장 상태는 이 클래스를 통해서만 바뀐다.</summary>
     public sealed class Player
     {
+        // 정수 넘침 방지. 서버가 받는 최대값(2^62)보다 작다.
+        public const long Limit = 1_000_000_000_000_000_000;
+
         private readonly Dictionary<string, int> _upgrades = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _helpers = new Dictionary<string, int>();
 
@@ -20,9 +24,12 @@ namespace SkyCastle.Domain
 
         public int HelperLevel(string id) => _helpers.TryGetValue(id, out var level) ? level : 0;
 
-        public void EarnMoney(long amount) => Money += Math.Max(0, amount);
+        /// <summary>모든 강화와 조력자 레벨의 합.</summary>
+        public int TotalLevels => _upgrades.Values.Sum() + _helpers.Values.Sum();
 
-        public void EarnIntel(long amount) => Intel += Math.Max(0, amount);
+        public void EarnMoney(long amount) => Money = Math.Min(Limit, Money + Math.Clamp(amount, 0, Limit));
+
+        public void EarnIntel(long amount) => Intel = Math.Min(Limit, Intel + Math.Clamp(amount, 0, Limit));
 
         public bool TrySpend(long cost)
         {

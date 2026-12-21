@@ -25,6 +25,16 @@ namespace SkyCastle.Domain
         public int VarietyLevel => _state.Player.UpgradeLevel(UpgradeIds.Variety);
         public double TalismanMultiplier => _state.Catalog.FindTalisman(_state.Player.TalismanLevel)?.Multiplier ?? 1;
 
+        // 누적 MaxLevel 레벨마다 획득량이 EffectPerLevel배가 된다.
+        private double MilestoneMultiplier
+        {
+            get
+            {
+                var rule = _state.Catalog.FindUpgrade(UpgradeIds.Milestone);
+                return rule == null ? 1 : Math.Pow(rule.EffectPerLevel, _state.Player.TotalLevels / rule.MaxLevel);
+            }
+        }
+
         public int HelperLevel(string id) => _state.Player.HelperLevel(id);
 
         public HelperDefinition FindHelper(string id) => _state.Catalog.FindHelper(id);
@@ -50,21 +60,21 @@ namespace SkyCastle.Domain
 
         public long EarnIntel(double baseAmount)
         {
-            var amount = Round(baseAmount * IntelBonus * TalismanMultiplier * _buff);
+            var amount = Round(baseAmount * IntelBonus * TalismanMultiplier * MilestoneMultiplier * _buff);
             _state.Player.EarnIntel(amount);
             return amount;
         }
 
         public long EarnMoney(double baseAmount)
         {
-            var amount = Round(baseAmount * TalismanMultiplier * _buff);
+            var amount = Round(baseAmount * TalismanMultiplier * MilestoneMultiplier * _buff);
             _state.Player.EarnMoney(amount);
             return amount;
         }
 
         public void SetBuff(double multiplier) => _buff = multiplier;
 
-        private static long Round(double value) => (long)Math.Max(1, Math.Round(value));
+        private static long Round(double value) => (long)Math.Clamp(Math.Round(value), 1, Player.Limit);
 
         private static double Weight(DropDefinition drop, double luck) =>
             drop.UnlockLevel == 0 ? drop.Weight : drop.Weight * luck;

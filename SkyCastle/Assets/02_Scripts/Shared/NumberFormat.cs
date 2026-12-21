@@ -20,7 +20,12 @@ namespace SkyCastle.Shared
                 return (value / 1e8).ToString("0.##") + "억";
             }
 
-            return (value / 1e12).ToString("0.##") + "조";
+            if (value < 10_000_000_000_000_000)
+            {
+                return (value / 1e12).ToString("0.##") + "조";
+            }
+
+            return (value / 1e16).ToString("0.##") + "경";
         }
     }
 }
