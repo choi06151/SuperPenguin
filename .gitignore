@@ -1,0 +1,15 @@
+# Unity
+SkyCastle/[Ll]ibrary/
+SkyCastle/[Tt]emp/
+SkyCastle/[Oo]bj/
+SkyCastle/[Ll]ogs/
+SkyCastle/[Uu]serSettings/
+SkyCastle/[Bb]uild*/
+*.csproj
+*.sln
+*.slnx
+
+# Server
+.env
+__pycache__/
+.venv/
