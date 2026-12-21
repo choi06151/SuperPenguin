@@ -7,7 +7,7 @@ namespace SkyCastle.InGame
         [SerializeField] private SpriteRenderer _back;
         [SerializeField] private SpriteRenderer _front;
         [SerializeField] private SlidePath[] _stages;
-        [Tooltip("길이 강화 몇 레벨마다 그림이 한 단계 길어지는가")]
+        [Tooltip("슬라이드 높이기 몇 레벨마다 그림이 한 단계 높아지는가")]
         [SerializeField] private int _levelsPerStage = 5;
 
         private SlidePath _current;

@@ -4,7 +4,8 @@ using System.Linq;
 namespace SkyCastle.Domain
 {
     /// <summary>
-    /// 거리 = 기본 거리 × Π (1 + 효과)^레벨, 돈 = 거리 × m당 돈. 수치는 모두 기획 데이터에서 읽는다.
+    /// 거리 = 기본 거리 × Π (1 + 효과)^레벨 × 붙인 거리 파츠 효과, 돈 = 거리 × m당 돈 × 붙인 돈 파츠 효과.
+    /// 수치는 모두 기획 데이터에서 읽는다.
     /// 구간은 universities 표(이름, 시작 거리)를 쓴다.
     /// </summary>
     public sealed class FlightRules : IStageStats, IRewardReceiver
@@ -12,7 +13,13 @@ namespace SkyCastle.Domain
         private const string RuleCategory = "rule";
         private readonly GameState _state;
 
-        public FlightRules(GameState state) => _state = state;
+        private readonly BuildService _build;
+
+        public FlightRules(GameState state)
+        {
+            _state = state;
+            _build = new BuildService(state);
+        }
 
         public long FlightDistance
         {
@@ -24,6 +31,7 @@ namespace SkyCastle.Domain
                     distance *= Math.Pow(1 + upgrade.EffectPerLevel, UpgradeLevel(upgrade.Id));
                 }
 
+                distance *= _build.Multiplier(BuildService.DistanceCategory);
                 return (long)Math.Round(Math.Min(distance, Player.Limit));
             }
         }
@@ -38,7 +46,7 @@ namespace SkyCastle.Domain
 
         public FlightResult CompleteFlight(long distance)
         {
-            var money = (long)Math.Min(distance * Rule("money_per_meter"), Player.Limit);
+            var money = (long)Math.Min(distance * Rule("money_per_meter") * _build.Multiplier(BuildService.MoneyCategory), Player.Limit);
             var best = distance > _state.Player.Intel;
             _state.Player.EarnMoney(money);
             _state.Player.RaiseBest(distance);
