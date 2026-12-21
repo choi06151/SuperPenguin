@@ -1,6 +1,6 @@
 id,name,money,intel,weight,unlock_level,effect
-apple,사과,3,1,100,0,none
-golden_apple,황금 사과,10,10,5,1,none
-wrench,렌치,5,30,25,2,stun
-megaphone,메가폰,20,60,15,3,magnet
-chair,의자,80,300,5,4,big_head
+apple,사과,50,5,100,0,none
+golden_apple,황금 사과,500,50,5,1,none
+wrench,렌치,150,150,25,2,stun
+megaphone,메가폰,600,300,15,3,magnet
+chair,의자,2500,1500,5,4,big_head

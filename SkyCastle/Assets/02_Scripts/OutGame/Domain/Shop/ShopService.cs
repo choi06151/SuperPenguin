@@ -41,6 +41,6 @@ namespace SkyCastle.Domain
         }
 
         private static long Cost(long baseCost, double growth, int level) =>
-            (long)Math.Round(baseCost * Math.Pow(growth, level));
+            (long)Math.Min(Player.Limit, Math.Round(baseCost * Math.Pow(growth, level)));
     }
 }

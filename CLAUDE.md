@@ -22,6 +22,7 @@
 - WebGL: `Task.Run`, `System.Threading` 금지. 비동기는 `Awaitable`.
 - 반복 생성 오브젝트는 `ObjectPool`을 쓴다.
 - UI와 무대 오브젝트는 코드로 만들지 않는다. 씬·프리팹에 배치하고 `[SerializeField]`로 연결한다. 사용자가 조정한 씬을 덮어쓰지 않는다.
+- 화면은 세로 1080×1920 기준이다. UI 그림은 `Assets/98_DownloadAssets`(Jungle UI)를 쓴다.
 - `.meta` 파일을 직접 만들거나 고치지 않는다. 파일을 옮길 때는 `.meta`와 함께 옮긴다.
 - 코드 수정 후 Unity 컴파일 오류를 확인한다.
 

@@ -10,7 +10,7 @@ namespace SkyCastle.Presentation
     {
         private const float SaveInterval = 15;
         private const float CatalogInterval = 60;
-        private const int InSeoulTier = 4; // 합격선을 4개 넘으면 인서울
+        private const string InSeoulId = "inseoul";
 
         [SerializeField] private TopBarView _topBar;
         [SerializeField] private ShopView _shop;
@@ -101,7 +101,7 @@ namespace SkyCastle.Presentation
             Save();
 
             var intel = _state.Player.Intel;
-            var good = _state.Catalog.UniversityTier(intel) >= InSeoulTier;
+            var good = intel >= _state.Catalog.Universities.Find(x => x.Id == InSeoulId).MinIntel;
             _sound.Play(good ? SoundId.Success : SoundId.Buy);
             _result.Show($"예상: {_state.Catalog.UniversityFor(intel).Name}",
                 good ? "\"우리 애가 해낼 줄 알았어!\"" : "\"이 성적으로 어딜 가니?\"",

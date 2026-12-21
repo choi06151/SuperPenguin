@@ -31,21 +31,21 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         db.execute("insert into auth.users values (%s)", (user,))
         db.execute("select init_player(%s,'tester')", (user,))
 
-        assert save(0, 500, 1500)["version"] == 1
-        assert save(0, 500, 1500)["error"] == "VERSION_CONFLICT"
-        assert save(1, 500, 10)["error"] == "INVALID_PROGRESS"          # 지능 감소
-        assert save(1, 500, 10**12)["error"] == "INVALID_PROGRESS"      # 과도한 증가
+        assert save(0, 5000, 6000)["version"] == 1
+        assert save(0, 5000, 6000)["error"] == "VERSION_CONFLICT"
+        assert save(1, 5000, 10)["error"] == "INVALID_PROGRESS"          # 지능 감소
+        assert save(1, 5000, 10**18)["error"] == "INVALID_PROGRESS"      # 과도한 증가
 
         bought = call("select enhance_talisman(%s,1)", user)
-        assert (bought["success"], bought["talisman_level"], bought["money"]) == (True, 0, 400)
+        assert (bought["success"], bought["talisman_level"], bought["money"]) == (True, 0, 4000)
         assert call("select enhance_talisman(%s,1)", user)["error"] == "VERSION_CONFLICT"
 
         ranking = call("select get_ranking(%s)", user)
         assert ranking["me"]["university"] == "서운대" and len(ranking["top"]) == 1
 
         db.execute("update game_config set value='2000-01-01T00:00:00Z' where key='exam_at'")
-        assert save(2, 400, 2000)["intel"] == 2000                       # 재수 모드: 저장은 됨
-        assert call("select get_ranking(%s)", user)["me"]["intel"] == 1500  # 성적은 고정
+        assert save(2, 4000, 7000)["intel"] == 7000                       # 재수 모드: 저장은 됨
+        assert call("select get_ranking(%s)", user)["me"]["intel"] == 6000  # 성적은 고정
 
         assert not call("select has_function_privilege('anon','save_progress(uuid,int,bigint,bigint,jsonb,jsonb)','execute')")
         print("SQL OK")
