@@ -10,13 +10,12 @@ namespace SkyCastle.Domain
     /// </summary>
     public sealed class BuildService : IRampShape
     {
-        public const string DistanceCategory = "part_distance";
-        public const string MoneyCategory = "part_money";
+        private const string SpeedCategory = "part_distance";
+        private const string SpringCategory = "part_spring";
+        private const string SpinCategory = "part_spin";
         private const string CategoryPrefix = "part_";
         private const string RemoveRatioRule = "part_remove_ratio";
         private const string PieceCategory = "shape_piece";
-        private const string MaxPiecesRule = "ramp_max_pieces";
-        private const int DefaultMaxPieces = 5;
 
         private readonly GameState _state;
 
@@ -39,46 +38,48 @@ namespace SkyCastle.Domain
             return Round(Find(id).BaseCost * Math.Pow(Find(id).CostGrowth, Layout.Count(id) - 1) * ratio);
         }
 
-        public bool CanPlace(string id, PartCell cell) =>
-            Find(id) != null && !Layout.Has(cell) && _state.Player.Money >= PlaceCost(id);
+        public bool CanPlace(string id, PartSlot slot) =>
+            Find(id) != null && Exists(slot) && !Layout.Has(slot) && _state.Player.Money >= PlaceCost(id);
 
-        public bool TryPlace(string id, PartCell cell)
+        /// <summary>점프대 자리는 그 조각이 있어야 있다.</summary>
+        private bool Exists(PartSlot slot) => !slot.OnRamp || slot.Index < Ramp.Pieces.Count;
+
+        public bool TryPlace(string id, PartSlot slot)
         {
-            if (Find(id) == null || Layout.Has(cell) || !_state.Player.TrySpend(PlaceCost(id)))
+            if (Find(id) == null || !Exists(slot) || Layout.Has(slot) || !_state.Player.TrySpend(PlaceCost(id)))
             {
                 return false;
             }
 
-            Layout.Place(cell, id);
+            Layout.Place(slot, id);
             return true;
         }
 
-        public bool TryRemove(PartCell cell)
+        public bool TryRemove(PartSlot slot)
         {
-            var id = Layout.IdAt(cell);
+            var id = Layout.IdAt(slot);
             if (id == null || !_state.Player.TrySpend(RemoveCost(id)))
             {
                 return false;
             }
 
-            Layout.Remove(cell);
+            Layout.Remove(slot);
             return true;
         }
 
-        /// <summary>붙인 파츠 중 해당 종류의 효과를 모두 곱한다: Π(1 + 효과).</summary>
-        public double Multiplier(string category)
+        public PartKind KindOf(string id)
         {
-            var result = 1.0;
-            foreach (var id in Layout.Parts.Values)
+            switch (Find(id)?.Category)
             {
-                var part = Find(id);
-                if (part != null && part.Category == category)
-                {
-                    result *= 1 + part.EffectPerLevel;
-                }
+                case SpeedCategory:
+                    return PartKind.Speed;
+                case SpringCategory:
+                    return PartKind.Spring;
+                case SpinCategory:
+                    return PartKind.Spin;
+                default:
+                    return PartKind.None;
             }
-
-            return result;
         }
 
         // ---- 점프대 모양: 조각을 슬라이드 끝에서부터 차례로 이어 붙인다 ----
@@ -87,29 +88,66 @@ namespace SkyCastle.Domain
 
         public RampLayout Ramp => _state.Player.Ramp;
 
+        private const double LoopAngle = 360;
+        private const string BonusPrefix = "bonus_";
+        private const string ComboRule = "combo_bonus";
+        private const string LoopRule = "loop_bonus";
+
+        /// <summary>한 바퀴 도는 360도 루프 조각인가.</summary>
+        public bool IsLoop(string id) => IsPiece(id) && Find(id).EffectPerLevel >= LoopAngle;
+
         public bool IsPiece(string id) => Find(id)?.Category == PieceCategory;
 
-        public int MaxPieces => (int)(_state.Catalog.FindUpgrade(MaxPiecesRule)?.EffectPerLevel ?? DefaultMaxPieces);
+        public IReadOnlyList<RampStep> RampSteps => BuildSteps(Ramp.Pieces);
 
-        public IReadOnlyList<float> RampAngles =>
-            Ramp.Pieces.Select(id => (float)(Find(id)?.EffectPerLevel ?? 0)).ToList();
+        public IReadOnlyList<RampStep> RampStepsWith(string pieceId) => BuildSteps(Ramp.Pieces.Append(pieceId));
 
-        public long PieceCost(string id) => Round(Find(id).BaseCost * Math.Pow(Find(id).CostGrowth, Ramp.Count(id)));
+        /// <summary>
+        /// 내리막은 속력, 오르막은 점프력, 평평한 판은 파츠, 루프는 돈에 장점이 있다. 세기는 bonus_조각id 행이다.
+        /// 같은 조각을 또 붙이면 1/2, 1/3…로 줄어 여러 조각을 섞는 쪽이 낫고,
+        /// 내리막과 오르막을 번갈아 이으면 콤보로 combo_bonus만큼 커진다.
+        /// </summary>
+        private List<RampStep> BuildSteps(IEnumerable<string> pieces)
+        {
+            var steps = new List<RampStep>();
+            var counts = new Dictionary<string, int>();
+            var previous = 0f;
+            foreach (var id in pieces)
+            {
+                counts.TryGetValue(id, out var count);
+                counts[id] = count + 1;
+                var angle = (float)(Find(id)?.EffectPerLevel ?? 0);
+                var isLoop = angle >= LoopAngle;
+                var combo = isLoop || angle * previous >= 0 ? RampCombo.None
+                    : angle > 0 ? RampCombo.SkiJump : RampCombo.Coaster;
+                var gain = Effect(BonusPrefix + id) / (count + 1) * (combo == RampCombo.None ? 1 : 1 + Effect(ComboRule));
+                steps.Add(new RampStep(angle, angle < 0 ? gain : 0, angle > 0 && !isLoop ? gain : 0,
+                    angle == 0 ? Effect(BonusPrefix + id) : 0, isLoop ? Effect(LoopRule) : 0, combo));
+                previous = isLoop ? 0 : angle;
+            }
+
+            return steps;
+        }
+
+        private double Effect(string id) => Find(id)?.EffectPerLevel ?? 0;
+
+        /// <summary>조각은 종류와 상관없이 지금까지 이은 개수만큼 비싸진다. 어느 조각을 고를지가 중요해진다.</summary>
+        public long PieceCost(string id) => PieceCost(id, Ramp.Pieces.Count);
+
+        private long PieceCost(string id, int count) => Round(Find(id).BaseCost * Math.Pow(Find(id).CostGrowth, count));
 
         public long PieceRemoveCost(string id)
         {
             var ratio = _state.Catalog.FindUpgrade(RemoveRatioRule)?.EffectPerLevel ?? 1;
-            return Round(Find(id).BaseCost * Math.Pow(Find(id).CostGrowth, Ramp.Count(id) - 1) * ratio);
+            return Round(Find(id).BaseCost * Math.Pow(Find(id).CostGrowth, Ramp.Pieces.Count - 1) * ratio);
         }
 
-        public bool IsRampFull => Ramp.Pieces.Count >= MaxPieces;
-
         public bool CanAddPiece(string id) =>
-            IsPiece(id) && !IsRampFull && _state.Player.Money >= PieceCost(id);
+            IsPiece(id) && _state.Player.Money >= PieceCost(id);
 
         public bool TryAddPiece(string id)
         {
-            if (!IsPiece(id) || IsRampFull || !_state.Player.TrySpend(PieceCost(id)))
+            if (!IsPiece(id) || !_state.Player.TrySpend(PieceCost(id)))
             {
                 return false;
             }
@@ -118,10 +156,13 @@ namespace SkyCastle.Domain
             return true;
         }
 
+        /// <summary>맨 끝 조각에 파츠가 붙어 있다. 조각을 떼기 전에 파츠부터 떼야 한다.</summary>
+        public bool LastPieceHasPart => Layout.Has(new PartSlot(true, Ramp.Pieces.Count - 1));
+
         /// <summary>맨 끝 조각을 뗀다. 중간 조각은 뗄 수 없다(이어진 모양이 끊어지므로).</summary>
         public bool TryRemoveLastPiece()
         {
-            if (Ramp.Pieces.Count == 0)
+            if (Ramp.Pieces.Count == 0 || LastPieceHasPart)
             {
                 return false;
             }

@@ -17,7 +17,8 @@ create table talisman_levels (
   level int primary key, cost bigint not null, success_rate double precision not null,
   multiplier double precision not null);
 
-create table universities (id text primary key, name text not null, min_intel bigint not null);
+create table universities (id text primary key, name text not null, min_intel bigint not null,
+  axis text not null default 'distance' check (axis in ('height', 'distance')));  -- height: 높이 구간, distance: 거리(지역) 구간
 
 create table game_config (key text primary key, value text not null);
 
@@ -28,7 +29,8 @@ create table profiles (
 create table player_state (
   user_id uuid primary key references profiles on delete cascade,
   money bigint not null default 0 check (money >= 0),
-  intel bigint not null default 0 check (intel >= 0),
+  intel bigint not null default 0 check (intel >= 0),  -- 최고 거리(m)
+  best_height bigint not null default 0 check (best_height >= 0),  -- 최고 높이(m)
   upgrades jsonb not null default '{}', helpers jsonb not null default '{}',
   talisman_level int not null default -1,
   version int not null default 0,
@@ -46,7 +48,7 @@ begin
 end $$;
 
 -- 저장: 검증, 진행 상황 갱신, 마감 전이면 수능 성적 갱신까지 한 트랜잭션
-create function save_progress(p_user uuid, p_version int, p_money bigint, p_intel bigint,
+create function save_progress(p_user uuid, p_version int, p_money bigint, p_intel bigint, p_height bigint,
                               p_upgrades jsonb, p_helpers jsonb) returns jsonb language plpgsql as $$
 declare s player_state; elapsed double precision;
 begin
@@ -55,20 +57,21 @@ begin
   if s.version <> p_version then return jsonb_build_object('error', 'VERSION_CONFLICT'); end if;
 
   elapsed := extract(epoch from now() - s.saved_at) + 5;  -- 통신 지연 여유
-  if p_intel < s.intel
+  if p_intel < s.intel or p_height < s.best_height
+     or p_height - s.best_height > elapsed * (select value::numeric from game_config where key = 'max_intel_per_sec')
      or p_intel - s.intel > elapsed * (select value::numeric from game_config where key = 'max_intel_per_sec')
      or p_money - s.money > elapsed * (select value::numeric from game_config where key = 'max_money_per_sec') then
     return jsonb_build_object('error', 'INVALID_PROGRESS');
   end if;
 
-  update player_state set money = p_money, intel = p_intel, upgrades = p_upgrades,
+  update player_state set money = p_money, intel = p_intel, best_height = p_height, upgrades = p_upgrades,
     helpers = p_helpers, version = s.version + 1, saved_at = now()
   where user_id = p_user returning * into s;
 
   if now() < (select value::timestamptz from game_config where key = 'exam_at') then
     insert into exam_results(user_id, intel, university_id)
     values (p_user, p_intel,
-            (select id from universities where min_intel <= p_intel order by min_intel desc limit 1))
+            (select id from universities where axis = 'distance' and min_intel <= p_intel order by min_intel desc limit 1))
     on conflict (user_id) do update
       set intel = excluded.intel, university_id = excluded.university_id, taken_at = now();
   end if;

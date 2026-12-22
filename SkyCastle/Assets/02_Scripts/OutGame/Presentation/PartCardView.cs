@@ -24,6 +24,7 @@ namespace SkyCastle.Presentation
 
         public string PartId => _partId;
         public Sprite Icon => _icon.sprite;
+        public Quaternion IconRotation => _icon.transform.localRotation;
 
         public event Action<PartCardView, Vector2> DragStarted;
         public event Action<PartCardView, Vector2> Dragging;
@@ -94,9 +95,9 @@ namespace SkyCastle.Presentation
                 return;
             }
 
-            Fit(rects[0], new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1), new Vector2(64, -34), null);
-            Fit(rects[1], new Vector2(0, 0.2f), new Vector2(1, 0.5f), new Vector2(-8, 0), _name);
-            Fit(rects[2], new Vector2(0, 0), new Vector2(1, 0.22f), new Vector2(-8, 0), _cost);
+            Fit(rects[0], new Vector2(0.5f, 0.6f), new Vector2(0.5f, 1), new Vector2(54, -26), null);
+            Fit(rects[1], new Vector2(0, 0.3f), new Vector2(1, 0.6f), new Vector2(-8, 0), _name);
+            Fit(rects[2], new Vector2(0, 0.09f), new Vector2(1, 0.3f), new Vector2(-8, 0), _cost);
         }
 
         private static void Fit(RectTransform rect, Vector2 min, Vector2 max, Vector2 size, Text text)
