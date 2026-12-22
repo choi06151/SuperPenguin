@@ -20,6 +20,7 @@ namespace SkyCastle.Domain
 
         public long Money { get; private set; }
         public long Intel { get; private set; }
+        public long BestHeight { get; private set; }
         public int Version { get; private set; }
 
         public int UpgradeLevel(string id) => _upgrades.TryGetValue(id, out var level) ? level : 0;
@@ -42,12 +43,15 @@ namespace SkyCastle.Domain
         /// <summary>Intel 열은 이 게임에서 최고 거리(m)다.</summary>
         public void RaiseBest(long distance) => Intel = Math.Max(Intel, Math.Min(Limit, distance));
 
+        public void RaiseBestHeight(long height) => BestHeight = Math.Max(BestHeight, Math.Min(Limit, height));
+
         public void AcknowledgeSave(int version) => Version = version;
 
         public void Restore(PlayerSnapshot snapshot)
         {
             Money = snapshot.Money;
             Intel = snapshot.Intel;
+            BestHeight = snapshot.BestHeight;
             Version = snapshot.Version;
             Copy(snapshot.Upgrades, _upgrades);
             Layout.ReadFrom(snapshot.Upgrades);
@@ -64,6 +68,7 @@ namespace SkyCastle.Domain
             {
                 Money = Money,
                 Intel = Intel,
+                BestHeight = BestHeight,
                 Version = Version,
                 Upgrades = upgrades,
                 Helpers = new Dictionary<string, int>(_helpers),

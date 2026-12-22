@@ -18,6 +18,7 @@ namespace SkyCastle.Infrastructure
                 snapshot.Version,
                 snapshot.Money,
                 snapshot.Intel,
+                Height = snapshot.BestHeight,
                 snapshot.Upgrades,
                 snapshot.Helpers,
             });
