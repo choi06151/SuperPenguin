@@ -11,10 +11,16 @@ namespace SkyCastle.Presentation
         [SerializeField] private Text _title;
         [SerializeField] private Text _cost;
         [SerializeField] private Button _button;
+        [Tooltip("살 수 있을 때 까딱이고, 사면 통 튄다")]
+        [SerializeField] private UiMotion _motion;
 
         public string ItemId => _itemId;
 
-        public void Bind(Action<string> buy) => _button.onClick.AddListener(() => buy(_itemId));
+        public void Bind(Action<string> buy) => _button.onClick.AddListener(() =>
+        {
+            _motion.Punch();
+            buy(_itemId);
+        });
 
         public void ShowLocked(string title, string hint) => Show(title, hint, false);
 
@@ -23,6 +29,7 @@ namespace SkyCastle.Presentation
             _title.text = title;
             _cost.text = cost;
             _button.interactable = enabled;
+            _motion.Active = enabled;
         }
     }
 }

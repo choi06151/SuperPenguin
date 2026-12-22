@@ -1,18 +1,24 @@
+using System;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
 
 namespace SkyCastle.EditorTools
 {
-    /// <summary>가로로 이어 붙여 쓰는 그림(water*, grid_*, part_*, ramp_*)은 Single + Full Rect로 가져온다. Tight면 Tiled 모드에서 한 장만 그려진다.</summary>
+    /// <summary>가로로 이어 붙여 쓰는 그림(water*, part_*, ramp_*, slide_*, punch_*, gear_*, track_*, region_*, prop_*, wing_*, meal_*, shape_loop, sky_*, fx_*)은 Single + Full Rect로 가져온다. Tight면 Tiled 모드에서 한 장만 그려진다.</summary>
     public sealed class TiledSpriteImporter : AssetPostprocessor
     {
-        public override uint GetVersion() => 4;
+        private static readonly string[] Prefixes =
+        {
+            "water", "part_", "ramp_", "slide_", "punch_", "gear_", "track_", "region_", "prop_", "wing_", "meal_", "shape_loop", "sky_", "fx_",
+        };
+
+        public override uint GetVersion() => 11;
 
         private void OnPreprocessTexture()
         {
             var name = Path.GetFileName(assetPath);
-            if (!name.StartsWith("water") && !name.StartsWith("grid_") && !name.StartsWith("part_") && !name.StartsWith("ramp_"))
+            if (!Array.Exists(Prefixes, name.StartsWith))
             {
                 return;
             }
@@ -23,6 +29,11 @@ namespace SkyCastle.EditorTools
             importer.ReadTextureSettings(settings);
             settings.spriteMeshType = SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);
+            if (name == "ramp_back.png" || name == "ramp_front.png")
+            {
+                importer.wrapModeU = TextureWrapMode.Repeat; // 점프대 띠는 길이만큼 가로로 반복한다
+                importer.wrapModeV = TextureWrapMode.Clamp;
+            }
         }
     }
 }
