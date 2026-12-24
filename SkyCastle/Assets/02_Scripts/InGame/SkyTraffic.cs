@@ -29,8 +29,14 @@ namespace SkyCastle.InGame
         [Tooltip("땅에서 이 높이(유닛)보다 낮은 곳에는 그리지 않는다")]
         [SerializeField] private float _clearance = 1.2f;
 
+        [Tooltip("자석의 세기 1마다 좋은 것이 펭귄 높이로 끌려오는 빠르기(유닛/초)")]
+        [SerializeField] private float _pullSpeed = 1.6f;
+
         private float _climb;
         private float _nextSpawn;
+
+        /// <summary>자석의 세기. 비행이 시작될 때 정한다.</summary>
+        public float Magnet { get; set; }
 
         public void Clear()
         {
@@ -68,7 +74,8 @@ namespace SkyCastle.InGame
                     continue;
                 }
 
-                view.Step(move, center);
+                var pull = view.Object.Kind == SkyKind.Bad ? 0 : Magnet * _pullSpeed * Time.deltaTime;
+                view.Step(move + Vector2.up * Mathf.Clamp(-view.Offset.y, -pull, pull), center);
                 if (view.Offset.x < -_aheadX || center.y + view.Offset.y < groundY + _clearance)
                 {
                     view.Hide();

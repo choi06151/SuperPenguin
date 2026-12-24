@@ -1,38 +1,49 @@
 using System;
-using System.Runtime.InteropServices;
 using SkyCastle.UseCases;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SkyCastle.Presentation
 {
-    /// <summary>로그인 화면. 입력 검사와 안내만 담당한다.</summary>
+    /// <summary>첫 화면. 바로 시작하거나 아이디로 들어간다. 입력 검사와 안내만 담당한다.</summary>
     public sealed class LoginView : MonoBehaviour
     {
-        [SerializeField] private InputField _email;
+        [Tooltip("누르면 계정을 지어서 바로 들어간다. 지난번 계정이 남아 있으면 이어한다")]
+        [SerializeField] private Button _quick;
+        [SerializeField] private Text _quickLabel;
+        [SerializeField] private Text _quickHint;
+        [SerializeField] private InputField _loginId;
         [SerializeField] private InputField _password;
         [SerializeField] private InputField _nickname;
         [SerializeField] private Text _status;
         [SerializeField] private Button _login;
         [SerializeField] private Button _signup;
-        [SerializeField] private Button _offline;
 
         private Func<LoginRequest, Awaitable> _submit;
+        private Func<Awaitable> _quickStart;
+        private Action _refreshQuick;
 
-        public void Initialize(Func<LoginRequest, Awaitable> submit, Action browseOffline)
+        /// <param name="auth">남아 있는 계정을 알려 준다.</param>
+        public void Initialize(Func<LoginRequest, Awaitable> submit, Func<Awaitable> quickStart, IAuthGateway auth)
         {
             _submit = submit;
-            UseBrowserPrompt(_nickname);
+            _quickStart = quickStart;
+            _refreshQuick = () => ShowQuick(auth.CanResume, auth.SavedNickname);
+            _refreshQuick();
+            _quick.onClick.AddListener(() => Enter(_quickStart));
             _login.onClick.AddListener(() => Submit(false));
             _signup.onClick.AddListener(() => Submit(true));
-            _offline.gameObject.SetActive(Application.isEditor);
-            _offline.onClick.AddListener(() => browseOffline());
         }
 
-        private async void Submit(bool signup)
+        private void ShowQuick(bool canResume, string nickname)
         {
-            var request = new LoginRequest(_email.text.Trim(), _password.text, _nickname.text.Trim(), signup);
+            _quickLabel.text = canResume ? "이어하기" : "바로 시작";
+            _quickHint.text = !canResume ? "가입 없이 바로! 이름은 알아서 지어 드려요" : nickname != null ? $"{nickname}, 다시 왔네요!" : "지난번 계정으로 이어서 날아요";
+        }
+
+        private void Submit(bool signup)
+        {
+            var request = new LoginRequest(_loginId.text.Trim().ToLowerInvariant(), _password.text, _nickname.text.Trim(), signup);
             var problem = request.Validate();
             if (problem != null)
             {
@@ -40,51 +51,25 @@ namespace SkyCastle.Presentation
                 return;
             }
 
-            _login.interactable = _signup.interactable = false;
+            Enter(() => _submit(request));
+        }
+
+        private async void Enter(Func<Awaitable> enter)
+        {
+            SetInteractable(false);
             _status.text = "서버 접속 중... (처음에는 1분쯤 걸릴 수 있어요)";
             try
             {
-                await _submit(request);
+                await enter();
             }
             catch (ServiceException exception)
             {
-                _status.text = Describe(exception);
-                _login.interactable = _signup.interactable = true;
+                _status.text = ServiceMessages.Describe(exception);
+                _refreshQuick(); // 남아 있던 계정이 풀렸으면 바로 시작으로 바뀐다
+                SetInteractable(true);
             }
         }
 
-        private static string Describe(ServiceException exception)
-        {
-            switch (exception.Code)
-            {
-                case "INVALID_CREDENTIALS":
-                    return "이메일 또는 비밀번호가 다릅니다";
-                case "EMAIL_TAKEN":
-                    return "이미 가입한 이메일입니다";
-                case "NICKNAME_TAKEN":
-                    return "이미 있는 닉네임입니다";
-                default:
-                    return exception.Message;
-            }
-        }
-
-#if UNITY_WEBGL && !UNITY_EDITOR
-        [DllImport("__Internal")]
-        private static extern string SkyPrompt(string title, string value);
-
-        // Web 빌드의 입력칸은 한글 조합이 안 되므로 브라우저 입력창을 쓴다.
-        private static void UseBrowserPrompt(InputField field)
-        {
-            field.readOnly = true;
-            var trigger = field.gameObject.AddComponent<EventTrigger>();
-            var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-            click.callback.AddListener(_ => field.text = SkyPrompt("닉네임 (2~12자)", field.text));
-            trigger.triggers.Add(click);
-        }
-#else
-        private static void UseBrowserPrompt(InputField field)
-        {
-        }
-#endif
+        private void SetInteractable(bool on) => _quick.interactable = _login.interactable = _signup.interactable = on;
     }
 }

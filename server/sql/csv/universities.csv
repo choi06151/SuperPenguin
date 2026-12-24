@@ -6,12 +6,38 @@ h_stratosphere,성층권,30000,height
 h_space,우주,100000,height
 h_moon,달,384000000,height
 h_solar,태양계 밖,15000000000000,height
-h_galaxy,은하계 탈출,1000000000000000,height
+h_galaxy,은하수,3.973e16,height
 d_coast,북극 해안,0,distance
 d_glacier,빙하 평원,100,distance
 d_tundra,툰드라,10000,distance
 d_taiga,타이가 숲,1000000,distance
-d_prairie,대초원,100000000,distance
-d_desert,사막,10000000000,distance
-d_jungle,열대 정글,10000000000000,distance
-d_antipode,지구 반대편,10000000000000000,distance
+d_prairie,지구 반대편 초원,20000000,distance
+d_desert,화성 사막,225000000000,distance
+d_jungle,정글 행성,3.973e16,distance
+d_antipode,황금 행성,2.46e20,distance
+h_candy,사탕 은하,2.365e22,height
+h_toy,장난감 은하단,5.109e23,height
+h_sea,바다 초은하단,4.92e24,height
+h_dino,공룡 은하장성,9.461e25,height
+h_note,우주의 끝,4.4e26,height
+h_dream,꿈나라 우주,1e30,height
+h_ghost,유령 우주,1e35,height
+h_pixel,도트 우주,1e41,height
+d_candy,사탕 행성,2.365e22,distance
+d_toy,블록 행성,5e28,distance
+d_sea,산호 행성,1e30,distance
+d_dino,화산 행성,1e32,distance
+d_note,낙서 행성,1e34,distance
+d_dream,베개 행성,1e38,distance
+d_ghost,묘지 행성,1e44,distance
+d_pixel,도트 행성,1e52,distance
+t_plain,일반 펭귄,0,title
+t_swift,날렵 펭귄,1000,title
+t_zoom,쌩쌩 펭귄,1000000,title
+t_rocket,로켓 펭귄,1e10,title
+t_space,우주 펭귄,1e16,title
+t_galaxy,은하 펭귄,1e24,title
+t_dimension,차원 펭귄,1e34,title
+t_legend,전설의 펭귄,1e46,title
+t_myth,신화 펭귄,1e60,title
+t_infinite,무한 펭귄,1e75,title

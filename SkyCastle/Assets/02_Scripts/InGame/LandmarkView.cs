@@ -9,6 +9,9 @@ namespace SkyCastle.InGame
         [SerializeField] private PopEffect _pop;
         [Tooltip("땅에 묻히는 깊이(유닛)")]
         [SerializeField] private float _sink = 0.12f;
+        [Tooltip("그리는 순서: 평소(펭귄 뒤) / 펭귄이 박혀 있을 때(펭귄 앞)")]
+        [SerializeField] private int _order = -4;
+        [SerializeField] private int _frontOrder = 12;
 
         public void Show(Sprite sprite, Vector2 ground)
         {
@@ -26,5 +29,8 @@ namespace SkyCastle.InGame
         public void Hide() => gameObject.SetActive(false);
 
         public void Pop() => _pop.Play();
+
+        /// <summary>펭귄이 박혀 있는 동안 펭귄 앞에 그려서 머리를 가린다.</summary>
+        public void Swallow(bool stuck) => _renderer.sortingOrder = stuck ? _frontOrder : _order;
     }
 }

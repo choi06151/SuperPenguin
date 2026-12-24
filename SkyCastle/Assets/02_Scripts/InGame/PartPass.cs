@@ -15,6 +15,7 @@ namespace SkyCastle.InGame
 
         public PartView View { get; }
         public PartKind Kind { get; }
+        /// <summary>지나갈 때 실제로 얻는 세기. 얼음 터널과 대포는 그 자리의 가파름까지 친 값이다.</summary>
         public double Effect { get; }
         public int Index { get; }
     }

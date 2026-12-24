@@ -16,9 +16,14 @@ namespace SkyCastle.Bootstrap
         [SerializeField] private BuildBoard _board;
         [SerializeField] private RampView _ramp;
         [SerializeField] private StageEffects _effects;
+        [SerializeField] private RankingView _rankingView;
+        [SerializeField] private SuperLook _superLook;
+        [SerializeField] private StagePokes _pokes;
+        [SerializeField] private VisitView _visitView;
+        [SerializeField] private SettingsView _settingsView;
 
         [Tooltip("개발용. 시작할 때 보유 돈이 이 값보다 적으면 이 값까지 채운다. 0이면 끈다. 에디터·개발 빌드에서만 적용.")]
-        [SerializeField] private long _devStartMoney = 100000;
+        [SerializeField] private double _devStartMoney = 100000;
 
         private async void Start()
         {
@@ -35,7 +40,7 @@ namespace SkyCastle.Bootstrap
                 _view.ShowMessage("불러오는 중...\n서버가 깨어나는 데 1분쯤 걸릴 수 있어요");
                 try
                 {
-                    state = await new SessionService(backend).StartAsync(null, null, null, false);
+                    state = await new SessionService(backend).LoadAsync();
                 }
                 catch (ServiceException exception)
                 {
@@ -61,40 +66,71 @@ namespace SkyCastle.Bootstrap
 #endif
             var rules = new FlightRules(state);
             var build = new BuildService(state);
-            var presenter = new GamePresenter(_view, state, rules, new ShopService(state), build,
-                new ProgressService(backend, state));
+            var progress = new ProgressService(backend, state);
+            var presenter = new GamePresenter(_view, state, rules, new ShopService(state), build, progress);
+            var ranking = new RankingPresenter(_rankingView, _view, state, rules, progress);
+            ranking.FirstChanged += _superLook.Show;
+            var settings = new SettingsPresenter(_settingsView, _view, backend.Auth);
+            settings.NicknameChanged += async () => await ranking.RefreshAsync();
+            void SetAway(bool away)
+            {
+                ranking.SetAway(away);
+                _settingsView.SetAway(away);
+            }
 
             _director.Initialize(rules, rules, build);
             _director.Progressed += presenter.ShowProgress;
             _director.PartPassed += presenter.ShowPartPassed;
-            _director.LoopFinished += presenter.ShowLoop;
+            _director.SpanFinished += presenter.ShowSpan;
+            _director.Dropped += presenter.ShowDropped;
             _director.AirborneChanged += _view.SetFlapping;
             _director.SkyHit += presenter.ShowSkyHit;
-            presenter.Forecast = _director.Forecast;
+            _effects.TierReached += presenter.ShowSpeedTier;
+            presenter.Forecast = () => _director.Forecast();
+            presenter.ForecastPiece = (pieceId, at) => _director.Forecast(pieceId, at);
+            presenter.ForecastWith = stats => _director.Forecast(stats);
+            _director.Boosted += presenter.ShowBoost;
             _director.Flapped += presenter.ShowFlap;
             _view.FlapRequested += _director.Flap;
             _director.Finished += async result =>
             {
-                if (result.IsBestDistance || result.IsBestHeight)
+                if (result.IsBest)
                 {
                     _effects.Celebrate();
                 }
 
                 await presenter.ShowResultAsync(result);
                 _director.ResetStage(); // 펭귄을 출발대로 되돌리고 다음 발사를 기다린다
+                if (result.IsBest)
+                {
+                    _director.Cheer();
+                }
+
                 presenter.ShowReady();
-                presenter.ShowEndingIfEscaped(result);
+                SetAway(false);
+                if (result.IsBest)
+                {
+                    await ranking.RefreshAsync();
+                }
             };
             _view.Bind(async () =>
             {
                 presenter.ShowFlying();
+                SetAway(true);
                 await _director.LaunchAsync();
-            }, id =>
+            }, (id, charge) =>
             {
-                presenter.Buy(id);
+                var before = _director.Forecast();
+                var levels = presenter.Buy(id, charge);
+                if (levels == 0)
+                {
+                    return;
+                }
+
                 _director.ResetStage();
                 _board.Refresh(); // 슬라이드 높이가 바뀌면 파츠도 새 길에 맞춘다
-            }, presenter.SelectCategory);
+                presenter.ShowUpgraded(id, levels, before, _director.Forecast());
+            }, presenter.ShowCharging, presenter.SelectCategory);
             presenter.BuildModeChanged += _board.Show;
             presenter.LayoutChanged += () => _board.Draw(state.Player.Layout);
             _board.Draw(state.Player.Layout);
@@ -109,29 +145,45 @@ namespace SkyCastle.Bootstrap
                 _board.Refresh();
             };
             _view.PanRequested += _director.PanEditView;
-            var previewing = false;
+            var visit = new VisitPresenter(_visitView, _view, ranking, state, progress);
+            visit.Arrived += (visited, isFirst) =>
+            {
+                presenter.ShowAway();
+                SetAway(true);
+                _director.Visit(new FlightRules(visited), new BuildService(visited));
+                _board.Draw(visited.Player.Layout);
+                _superLook.Show(isFirst);
+            };
+            visit.Left += () =>
+            {
+                _director.Return(rules, build);
+                _board.Draw(state.Player.Layout);
+                _superLook.Show(ranking.IsMeFirst);
+                presenter.ShowReady();
+                SetAway(false);
+            };
+            const int None = -1;
+            var previewing = None; // 끌고 있는 조각이 놓일 자리
             _view.PartDragged += (id, position) =>
             {
                 if (build.IsPiece(id))
                 {
-                    var over = _view.IsOverBoard(position);
-                    if (over == previewing)
+                    var at = _view.IsOverBoard(position) ? _ramp.PieceAt(position) : None;
+                    if (at == previewing)
                     {
-                        return; // 예상 기록 계산은 들어오고 나갈 때 한 번씩만 한다
+                        return; // 예상 기록 계산은 놓일 자리가 바뀔 때 한 번씩만 한다
                     }
 
-                    previewing = over;
-                    if (over)
-                    {
-                        _ramp.ShowPreview((float)build.Find(id).EffectPerLevel);
-                        presenter.ShowPiecePreview(id);
-                    }
-                    else
+                    previewing = at;
+                    if (at == None)
                     {
                         _ramp.HidePreview();
                         presenter.HidePiecePreview();
+                        return;
                     }
 
+                    _ramp.ShowPreview(build.RampStepsWith(id, at), at);
+                    presenter.ShowPiecePreview(id, at);
                     return;
                 }
 
@@ -148,12 +200,16 @@ namespace SkyCastle.Bootstrap
             {
                 _board.HidePreview();
                 _ramp.HidePreview();
-                previewing = false;
+                previewing = None;
                 if (build.IsPiece(id))
                 {
                     if (_view.IsOverBoard(position))
                     {
-                        presenter.AddPiece(id);
+                        presenter.PlacePiece(id, _ramp.PieceAt(position));
+                    }
+                    else
+                    {
+                        presenter.HidePiecePreview();
                     }
 
                     return;
@@ -162,6 +218,17 @@ namespace SkyCastle.Bootstrap
                 if (_board.TryGetSlot(position, out var slot))
                 {
                     presenter.PlacePart(id, slot);
+                }
+                else
+                {
+                    presenter.ShowMissedSlot();
+                }
+            };
+            _view.PartTapped += id =>
+            {
+                if (build.IsPiece(id))
+                {
+                    presenter.PlacePiece(id, build.Ramp.Pieces.Count); // 톡 누르면 끝에 바로 붙는다
                 }
             };
             _view.BoardClicked += position =>
@@ -176,10 +243,18 @@ namespace SkyCastle.Bootstrap
                 {
                     presenter.RemovePart(slot);
                 }
+                else
+                {
+                    _pokes.Poke(position);
+                }
             };
+            _view.StageClicked += _pokes.Poke;
             _view.SetFlying(false);
-            _view.ShowMessage("발사를 눌러 펭귄을 보내자!");
+            _view.ShowMessage(SessionContext.IsNamedForMe
+                ? $"반가워요, {(await backend.Auth.LoadAccountAsync()).Nickname}!\n이름은 설정에서 바꿀 수 있어요"
+                : "발사를 눌러 펭귄을 보내자!");
             presenter.Refresh();
+            await ranking.WatchAsync(destroyCancellationToken);
         }
     }
 }

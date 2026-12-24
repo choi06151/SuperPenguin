@@ -1,3 +1,4 @@
+using SkyCastle.Domain;
 using SkyCastle.Presentation;
 using SkyCastle.UseCases;
 using UnityEngine;
@@ -16,16 +17,28 @@ namespace SkyCastle.Bootstrap
         {
             Application.targetFrameRate = 60;
             Application.runInBackground = true;
-            _view.Initialize(
-                request => EnterAsync(BackendFactory.Online(), request),
-                async () => await EnterAsync(BackendFactory.Offline(), default));
+            var quick = BackendFactory.Quick();
+            _view.Initialize(SubmitAsync, () => QuickStartAsync(quick), quick.Auth);
         }
 
-        private static async Awaitable EnterAsync(Backend backend, LoginRequest request)
+        private static async Awaitable SubmitAsync(LoginRequest request)
         {
-            var state = await new SessionService(backend)
-                .StartAsync(request.Email, request.Password, request.Nickname, request.Signup);
-            SessionContext.Set(backend, state);
+            var backend = BackendFactory.Online();
+            var session = new SessionService(backend);
+            Enter(backend, request.Signup
+                ? await session.SignupAsync(request.LoginId, request.Password, request.Nickname)
+                : await session.LoginAsync(request.LoginId, request.Password), false);
+        }
+
+        private static async Awaitable QuickStartAsync(Backend backend)
+        {
+            var isNew = !backend.Auth.CanResume;
+            Enter(backend, await new SessionService(backend).QuickStartAsync(), isNew);
+        }
+
+        private static void Enter(Backend backend, GameState state, bool isNamedForMe)
+        {
+            SessionContext.Set(backend, state, isNamedForMe);
             SceneManager.LoadScene(GameBootstrapper.SceneName);
         }
     }

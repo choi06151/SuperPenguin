@@ -1,6 +1,7 @@
 using SkyCastle.Domain;
 using SkyCastle.UseCases;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace SkyCastle.Infrastructure
 {
@@ -11,5 +12,8 @@ namespace SkyCastle.Infrastructure
         public HttpLeaderboardRepository(ApiClient client) => _client = client;
 
         public Awaitable<Leaderboard> LoadLeaderboardAsync() => _client.GetAsync<Leaderboard>("/ranking");
+
+        public Awaitable<PenguinProfile> LoadProfileAsync(string nickname) =>
+            _client.GetAsync<PenguinProfile>("/visit?nickname=" + UnityWebRequest.EscapeURL(nickname));
     }
 }

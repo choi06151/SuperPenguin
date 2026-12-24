@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace SkyCastle.InGame
@@ -12,6 +13,9 @@ namespace SkyCastle.InGame
             Strike,
             Hold,
             Retract,
+            Charge,
+            Feint,
+            Freeze,
         }
 
         [SerializeField] private Transform _fist;
@@ -32,6 +36,18 @@ namespace SkyCastle.InGame
         [SerializeField] private float _strongPush = 2000f;
         [SerializeField] private float _holdSeconds = 0.25f;
         [SerializeField] private float _retractSeconds = 0.5f;
+
+        [Header("장난(대기 중에 눌렀을 때)")]
+        [Tooltip("힘을 모으는 시간, 내지르다 멈추기까지, 코앞에서 멈춰 있는 시간(초)")]
+        [SerializeField] private float _chargeSeconds = 1.15f;
+        [SerializeField] private float _feintSeconds = 0.05f;
+        [SerializeField] private float _freezeSeconds = 0.55f;
+        [Tooltip("힘을 모으며 뒤로 빼는 거리, 펭귄 코앞에서 멈추는 거리(유닛)")]
+        [SerializeField] private float _chargeBack = 0.5f;
+        [SerializeField] private float _feintReach = 0.42f;
+        [Tooltip("힘이 다 모였을 때 기계가 덜덜 떨리는 폭(유닛)과 바늘이 떨리는 각도")]
+        [SerializeField] private float _rattle = 0.07f;
+        [SerializeField] private float _needleRattle = 25f;
 
         [Header("외관")]
         [SerializeField] private SpriteRenderer _bodyRenderer;
@@ -54,6 +70,18 @@ namespace SkyCastle.InGame
         private Phase _phase;
         private float _time;
         private float _strikeSeconds;
+        private float _needleRest;
+        private float _reachedOut; // 주먹이 나갔다가 돌아오기 시작한 자리
+        private Vector3 _bodyHome;
+
+        /// <summary>장난으로 힘을 모으거나 코앞에서 멈춰 있다.</summary>
+        public bool IsTeasing => _phase == Phase.Charge || _phase == Phase.Feint || _phase == Phase.Freeze;
+
+        /// <summary>장난으로 내지르다가 펭귄 코앞에서 멈췄다.</summary>
+        public event Action Feinted;
+
+        /// <summary>멈춰 있다가 힘이 빠졌다.</summary>
+        public event Action Fizzled;
 
         /// <summary>주먹이 펭귄에 닿았다(내지르기가 끝났다).</summary>
         public bool Hit { get; private set; }
@@ -73,7 +101,8 @@ namespace SkyCastle.InGame
             _bodyRenderer.sprite = stage.Body;
             _fistRenderer.sprite = stage.Fist;
             var progress = Mathf.Clamp01((float)level / _maxLevel);
-            _needle.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(_needleAngle, -_needleAngle, progress));
+            _needleRest = Mathf.Lerp(_needleAngle, -_needleAngle, progress);
+            _needle.localRotation = Quaternion.Euler(0, 0, _needleRest);
             var scale = Mathf.Lerp(1, _maxFistScale, progress);
             _fist.localScale = new Vector3(scale, scale, 1);
             _fistShift = (1 - scale) * _fistFront;
@@ -90,7 +119,24 @@ namespace SkyCastle.InGame
             _phase = Phase.Rest;
             Hit = false;
             SetFist(0);
+            Rattle(0, 0);
         }
+
+        /// <summary>곧 때릴 것처럼 힘을 모으다가 코앞에서 멈춘다. 이미 움직이는 중이면 아무 일도 없다.</summary>
+        public bool Tease()
+        {
+            if (_phase != Phase.Rest)
+            {
+                return false;
+            }
+
+            _phase = Phase.Charge;
+            _time = 0;
+            _pop.Play();
+            return true;
+        }
+
+        private void Awake() => _bodyHome = _bodyRenderer.transform.localPosition;
 
         /// <summary>펀치가 얼마나 센가(0~1).</summary>
         public float Power(float push) =>
@@ -100,6 +146,7 @@ namespace SkyCastle.InGame
         public void Strike(float push)
         {
             Hit = false;
+            Rattle(0, 0);
             _strikeSeconds = Mathf.Lerp(_slowStrike, _fastStrike, Power(push));
             _phase = Phase.WindUp;
             _time = 0;
@@ -130,13 +177,49 @@ namespace SkyCastle.InGame
                     break;
                 case Phase.Hold:
                     SetFist(_reach);
+                    _reachedOut = _reach;
                     Advance(_holdSeconds, Phase.Retract);
                     break;
                 case Phase.Retract:
-                    SetFist(Mathf.Lerp(_reach, 0, Mathf.SmoothStep(0, 1, _time / _retractSeconds)));
+                    SetFist(Mathf.Lerp(_reachedOut, 0, Mathf.SmoothStep(0, 1, _time / _retractSeconds)));
                     Advance(_retractSeconds, Phase.Rest);
                     break;
+                case Phase.Charge:
+                    var charge = Mathf.Clamp01(_time / _chargeSeconds);
+                    Rattle(charge, charge);
+                    SetFist(-_chargeBack * Mathf.SmoothStep(0, 1, charge) + UnityEngine.Random.Range(-_rattle, _rattle) * charge);
+                    Advance(_chargeSeconds, Phase.Feint);
+                    break;
+                case Phase.Feint:
+                    SetFist(Mathf.Lerp(-_chargeBack, _feintReach, _time / _feintSeconds));
+                    if (_time >= _feintSeconds)
+                    {
+                        Advance(_feintSeconds, Phase.Freeze);
+                        Feinted?.Invoke();
+                    }
+
+                    break;
+                case Phase.Freeze:
+                    var left = 1 - Mathf.Clamp01(_time / _freezeSeconds);
+                    Rattle(left * 0.5f, left);
+                    SetFist(_feintReach);
+                    if (_time >= _freezeSeconds)
+                    {
+                        _reachedOut = _feintReach;
+                        Advance(_freezeSeconds, Phase.Retract);
+                        Fizzled?.Invoke();
+                    }
+
+                    break;
             }
+        }
+
+        /// <summary>몸통이 shake(0~1)만큼 덜덜 떨리고, 바늘이 swing(0~1)만큼 끝으로 치솟아 떨린다.</summary>
+        private void Rattle(float shake, float swing)
+        {
+            _bodyRenderer.transform.localPosition = _bodyHome + (Vector3)(UnityEngine.Random.insideUnitCircle * (_rattle * shake));
+            var angle = Mathf.Lerp(_needleRest, -_needleAngle, swing) + UnityEngine.Random.Range(-_needleRattle, _needleRattle) * swing;
+            _needle.localRotation = Quaternion.Euler(0, 0, angle);
         }
 
         private void Advance(float seconds, Phase next)

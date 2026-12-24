@@ -14,6 +14,12 @@ namespace SkyCastle.InGame
         private float _next;
         private int _index;
         private float _speed;
+        private Color _tint;
+
+        private void Awake() => _tint = _color;
+
+        /// <summary>속도 단계에 맞춰 잔상 색을 바꾼다. 투명도는 그대로다.</summary>
+        public void Tint(Color color) => _tint = color;
 
         /// <summary>speed 0~1. 빠를수록 진하다.</summary>
         public void Show(float speed) => _speed = speed;
@@ -21,6 +27,7 @@ namespace SkyCastle.InGame
         public void Clear()
         {
             _speed = 0;
+            _tint = _color;
             foreach (var image in _images)
             {
                 image.enabled = false;
@@ -54,7 +61,7 @@ namespace SkyCastle.InGame
             ghost.sprite = _source.sprite;
             ghost.transform.SetPositionAndRotation(source.position, source.rotation);
             ghost.transform.localScale = source.lossyScale;
-            ghost.color = new Color(_color.r, _color.g, _color.b, _color.a * _speed);
+            ghost.color = new Color(_tint.r, _tint.g, _tint.b, _color.a * Mathf.Lerp(0.5f, 1, _speed));
             ghost.enabled = true;
         }
     }

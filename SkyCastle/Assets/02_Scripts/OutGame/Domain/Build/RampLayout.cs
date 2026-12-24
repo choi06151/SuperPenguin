@@ -28,6 +28,8 @@ namespace SkyCastle.Domain
 
         public void Add(string id) => _pieces.Add(id);
 
+        public void Replace(int index, string id) => _pieces[index] = id;
+
         public string RemoveLast()
         {
             if (_pieces.Count == 0)

@@ -34,7 +34,7 @@ namespace SkyCastle.InGame
         private readonly Dictionary<PartSlot, float> _slots = new Dictionary<PartSlot, float>();
         private readonly List<PartView> _activeParts = new List<PartView>();
         private readonly List<SpriteRenderer> _activeMarks = new List<SpriteRenderer>();
-        private readonly HashSet<PartSlot> _drawn = new HashSet<PartSlot>();
+        private readonly Dictionary<PartSlot, int> _drawn = new Dictionary<PartSlot, int>();
         private ObjectPool<PartView> _parts;
         private ObjectPool<SpriteRenderer> _marks;
         private SlideLayout _layout;
@@ -82,7 +82,7 @@ namespace SkyCastle.InGame
             return best < _reach;
         }
 
-        /// <summary>끌고 있는 파츠가 붙을 모습을 그 자리에 미리 보여 준다. 못 붙이면 붉게.</summary>
+        /// <summary>끌고 있는 파츠가 붙을 모습을 그 자리에 미리 보여 준다. 같은 파츠와 합쳐지면 다음 레벨 모습으로, 못 붙이면 붉게.</summary>
         public void ShowPreview(string id, PartSlot slot, bool placeable)
         {
             var art = FindArt(id);
@@ -93,12 +93,12 @@ namespace SkyCastle.InGame
             }
 
             _preview.gameObject.SetActive(true);
-            _preview.Attach(art, _track, distance, placeable ? _freeColor : _blockedColor);
+            _preview.Attach(art, _track, distance, placeable ? _freeColor : _blockedColor, placeable ? _layout.LevelAt(slot) + 1 : 1);
         }
 
         public void HidePreview() => _preview.gameObject.SetActive(false);
 
-        /// <summary>붙인 파츠를 그린다. 새로 붙은 파츠는 한 번 튄다.</summary>
+        /// <summary>붙인 파츠를 그린다. 새로 붙거나 합쳐진 파츠는 한 번 튄다.</summary>
         public void Draw(SlideLayout layout)
         {
             var first = _layout == null;
@@ -112,24 +112,28 @@ namespace SkyCastle.InGame
             _activeParts.Clear();
             foreach (var pair in layout.Parts)
             {
-                var art = FindArt(pair.Value);
+                var art = FindArt(pair.Value.Id);
                 if (art == null || !_slots.TryGetValue(pair.Key, out var distance))
                 {
                     continue;
                 }
 
                 var part = _parts.Get();
-                part.Attach(art, _track, distance, Color.white);
+                part.Attach(art, _track, distance, Color.white, pair.Value.Level);
                 part.Slot = pair.Key;
                 _activeParts.Add(part);
-                if (!first && !_drawn.Contains(pair.Key))
+                if (!first && (!_drawn.TryGetValue(pair.Key, out var level) || level < pair.Value.Level))
                 {
                     part.Pop();
                 }
             }
 
             _drawn.Clear();
-            _drawn.UnionWith(layout.Parts.Keys);
+            foreach (var pair in layout.Parts)
+            {
+                _drawn[pair.Key] = pair.Value.Level;
+            }
+
             DrawMarks();
         }
 
@@ -161,7 +165,7 @@ namespace SkyCastle.InGame
                 _track.Add(Local(_ramp.Point(i)));
                 while (piece < _ramp.PieceCount && _ramp.PieceMiddle(piece) < 0)
                 {
-                    piece++; // 루프에는 자리가 없다
+                    piece++; // 경사가 아닌 조각에는 자리가 없다
                 }
 
                 if (piece < _ramp.PieceCount && i == _ramp.PieceMiddle(piece))

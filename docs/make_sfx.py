@@ -54,3 +54,34 @@ sweep(f'{OUT}/loop.wav', 0.6, lambda t: 380 + 900 * math.sin(math.pi * t / 0.6),
 sweep(f'{OUT}/loop_fail.wav', 0.7, lambda t: 420 * math.exp(-t * 2.2), lambda t: 0.9 * math.exp(-t * 2))
 sweep(f'{OUT}/landmark.wav', 0.75, lambda t: [523, 659, 784, 1047][min(3, int(t / 0.09))], lambda t: 0.8 * math.exp(-max(0, t - 0.27) * 5))
 sweep(f'{OUT}/meal.wav', 0.4, lambda t: 300 + 220 * abs(math.sin(math.pi * t / 0.2)), lambda t: 0.9 * abs(math.sin(math.pi * t / 0.2)))
+# 속도 단계가 오를 때 "콰앙": 낮게 떨어지는 울림 + 바람
+sweep(f'{OUT}/boom.wav', 0.6, lambda t: 40 + 150 * math.exp(-t * 14), lambda t: 1.5 * math.exp(-t * 6), 0.5)
+# 강화를 살 때 "뾰로롱"
+sweep(f'{OUT}/upgrade.wav', 0.4, lambda t: [440, 554, 659, 880][min(3, int(t / 0.06))] + 12 * math.sin(2 * math.pi * 9 * t), lambda t: 0.7 * math.exp(-max(0, t - 0.18) * 9))
+# 펀치 "퍽", 발사 "슈우욱", 얼음에 꽂힘 "콱"
+sweep(f'{OUT}/punch.wav', 0.28, lambda t: 60 + 240 * math.exp(-t * 32), lambda t: 1.6 * math.exp(-t * 16), 0.35)
+sweep(f'{OUT}/launch.wav', 0.9, lambda t: 180 + 900 * t, lambda t: 1.3 * min(1, t * 20) * math.exp(-t * 3), 0.8)
+sweep(f'{OUT}/land.wav', 0.5, lambda t: 45 + 170 * math.exp(-t * 24), lambda t: 1.5 * math.exp(-t * 11) + 0.35 * math.exp(-abs(t - 0.12) * 40), 0.5)
+
+
+def wind(path, seconds):
+    """나는 동안 계속 트는 바람 소리. 앞뒤를 겹쳐 이음매가 없다."""
+    rnd = random.Random(4)
+    n, over = int(RATE * seconds), int(RATE * 0.5)
+    low, lower, raw = 0.0, 0.0, []
+    for i in range(n + over):
+        low += (rnd.uniform(-1, 1) - low) * 0.11
+        lower += (low - lower) * 0.012
+        raw.append((low - lower) * (0.75 + 0.25 * math.sin(2 * math.pi * 2 * i / n)))
+    for i in range(over):
+        k = i / over
+        raw[i] = raw[i] * math.sqrt(k) + raw[n + i] * math.sqrt(1 - k)
+    peak = max(abs(v) for v in raw[:n])
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(b''.join(struct.pack('<h', int(v / peak * 0.8 * 32767)) for v in raw[:n]))
+
+
+wind(f'{OUT}/wind.wav', 4)

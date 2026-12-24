@@ -1,23 +1,23 @@
 import asyncio
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from . import supabase
-from .auth import current_user
+from .auth import current_user, optional_user
 from .errors import ApiError
 
 router = APIRouter()
-MAX = 2**62
+MAX = 1e300  # 성장에는 끝이 없다. double이 넘치지 않게만 막는다
 TABLES = ("upgrades", "drop_items", "helpers", "talisman_levels", "universities")
 
 
 class Save(BaseModel):
     version: int = Field(ge=0)
-    money: int = Field(ge=0, le=MAX)
-    intel: int = Field(ge=0, le=MAX)
-    height: int = Field(default=0, ge=0, le=MAX)
+    money: float = Field(ge=0, le=MAX, allow_inf_nan=False)
+    intel: float = Field(ge=0, le=MAX, allow_inf_nan=False)
+    height: float = Field(default=0, ge=0, le=MAX, allow_inf_nan=False)
     upgrades: dict[str, int] = Field(default_factory=dict)
     helpers: dict[str, int] = Field(default_factory=dict)
 
@@ -58,5 +58,12 @@ async def enhance(body: Enhance, user_id: str = Depends(current_user)):
 
 
 @router.get("/ranking")
-async def ranking(user_id: str = Depends(current_user)):
+async def ranking(user_id: str | None = Depends(optional_user)):
+    """순위표는 로그인하지 않아도 볼 수 있다. 그때는 me가 null이다."""
     return await supabase.rpc("get_ranking", {"p_user": user_id})
+
+
+@router.get("/visit")
+async def visit(nickname: str = Query(min_length=2, max_length=12)):
+    """다른 펭귄의 슬라이드·점프대·차림. 순위표처럼 로그인하지 않아도 볼 수 있다."""
+    return await supabase.rpc("get_visit", {"p_nickname": nickname})

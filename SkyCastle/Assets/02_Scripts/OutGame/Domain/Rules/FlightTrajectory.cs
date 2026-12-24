@@ -15,6 +15,16 @@ namespace SkyCastle.Domain
             {
                 Peak = Math.Max(Peak, state.Y);
             }
+
+            ApexTime = EndTime;
+            foreach (var state in states)
+            {
+                if (state.VelocityY <= 0)
+                {
+                    ApexTime = state.Time;
+                    break;
+                }
+            }
         }
 
         public FlightState Start => _states[0];
@@ -26,6 +36,9 @@ namespace SkyCastle.Domain
 
         /// <summary>발사한 곳에서 땅에 박힌 곳까지의 수평 거리(m).</summary>
         public double Range => End.X;
+
+        /// <summary>떨어지기 시작하는 시각(초).</summary>
+        public double ApexTime { get; }
 
         /// <summary>이 경로에서 가장 높이 올라간 높이(m).</summary>
         public double Peak { get; }

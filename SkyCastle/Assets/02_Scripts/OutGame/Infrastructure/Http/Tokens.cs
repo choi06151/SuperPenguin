@@ -1,6 +1,6 @@
 namespace SkyCastle.Infrastructure
 {
-    internal sealed class Tokens
+    internal class Tokens
     {
         public string AccessToken { get; set; }
         public string RefreshToken { get; set; }

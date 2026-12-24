@@ -6,6 +6,8 @@ namespace SkyCastle.InGame
     /// <summary>펭귄이 지나는 길을 이은 선. 처음부터 잰 거리로 위치를 찾는다.</summary>
     public sealed class TrackLine
     {
+        private const float Sample = 0.15f; // 방향을 잴 때 앞뒤로 보는 거리
+
         private readonly List<Vector2> _points = new List<Vector2>();
         private readonly List<float> _distances = new List<float>();
 
@@ -35,6 +37,9 @@ namespace SkyCastle.InGame
             _distances.Add(Length + step);
             _points.Add(point);
         }
+
+        /// <summary>distance만큼 간 곳에서 나아가는 방향.</summary>
+        public Vector2 DirectionAt(float distance) => (At(distance + Sample) - At(distance - Sample)).normalized;
 
         /// <summary>distance만큼 간 곳. 양 끝을 넘으면 끝 방향으로 곧게 더 간다.</summary>
         public Vector2 At(float distance)

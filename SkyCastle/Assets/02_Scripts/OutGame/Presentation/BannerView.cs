@@ -14,20 +14,15 @@ namespace SkyCastle.Presentation
         private float _time;
         private string _waiting;
 
-        /// <summary>지나가는 중에 또 바뀌면 글자만 바꾸고, 이미 나가는 중이면 이어서 다시 들어온다.</summary>
+        [Tooltip("다음 글이 기다리고 있을 때 빨라지는 배율")]
+        [SerializeField] private float _hurry = 1.7f;
+
+        /// <summary>한 번에 하나만 보인다. 지나가는 중에 또 오면 서둘러 끝내고 이어서 들어온다. 여럿이 기다리면 마지막 것만 남는다.</summary>
         public void Show(string text)
         {
             if (gameObject.activeSelf)
             {
-                if (_time < _seconds * 0.6f)
-                {
-                    _text.text = text; // 아직 나가기 전이면 그 자리에서 바꿔 지금 지역과 어긋나지 않게 한다
-                }
-                else
-                {
-                    _waiting = text;
-                }
-
+                _waiting = text == _text.text ? null : text;
                 return;
             }
 
@@ -51,7 +46,7 @@ namespace SkyCastle.Presentation
 
         private void Update()
         {
-            _time += Time.deltaTime;
+            _time += Time.deltaTime * (_waiting != null ? _hurry : 1);
             if (_time >= _seconds)
             {
                 gameObject.SetActive(false);

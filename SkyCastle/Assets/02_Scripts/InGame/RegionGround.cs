@@ -40,12 +40,16 @@ namespace SkyCastle.InGame
 
         private RegionArt Region => _regions[_region];
 
+        /// <summary>지금 지역이 바다인가.</summary>
+        public bool IsSea => _region == 0;
+
         /// <summary>첫 지역으로 되돌리고 기물 자리를 새로 정한다.</summary>
         public void ResetGround()
         {
             _region = 0;
             _seed = Random.Range(0, 10000);
             _phase = Random.Range(0, _spacing);
+            Release();
             _ground.sprite = Region.Ground;
             _next.gameObject.SetActive(false);
             TintSplash();
@@ -113,6 +117,7 @@ namespace SkyCastle.InGame
                     if (landmark.gameObject.activeSelf && Mathf.Abs(landmark.transform.localPosition.x - landmarkX) < 0.01f)
                     {
                         landmark.Pop();
+                        landmark.Swallow(true);
                     }
                 }
 
@@ -120,6 +125,15 @@ namespace SkyCastle.InGame
             }
 
             return false;
+        }
+
+        /// <summary>기물에 박혔던 펭귄이 빠져나왔다.</summary>
+        public void Release()
+        {
+            foreach (var landmark in _landmarks)
+            {
+                landmark.Swallow(false);
+            }
         }
 
         private float LandmarkX(int cell)

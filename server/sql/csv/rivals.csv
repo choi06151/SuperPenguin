@@ -1,0 +1,16 @@
+nickname,distance,levels,ramp,parts
+슬라이드장인,8.7e61,punch=92 length=134 body=92 tailwind=103 wing=103 gold=92 jet=103 flap=82,drop cliff bowl bigloop drop hump cliff twist bowl loop loop drop bigloop cliff bowl up_mid,s0:spin_gate=5 s2:tunnel=5 s4:ice_ramp=5 s6:booster=5 r0:ice_ramp=4 r4:tunnel=4 r11:cannon=3 r15:spring=5
+날개없는천사,2.3e55,punch=121 length=110 body=110 tailwind=132 gold=88 jet=132 flap=132,cliff bowl twist twist drop bigloop cliff bowl up_low up_mid,s1:balloon=5 s3:balloon=5 s5:balloon=5 r4:tunnel=4 r9:cannon=4
+남극대표,6.4e47,punch=85 length=85 body=85 tailwind=85 wing=85 gold=85 jet=85 flap=85,drop drop bowl loop bigloop loop drop hump up_low up_mid,s0:spring=4 s2:spin_gate=4 s4:ice_ramp=4 s6:tunnel=4 r9:spring=4
+배치기선수,1.9e41,punch=79 length=63 body=141 tailwind=63 wing=55 gold=63 jet=47 flap=31,cliff cliff cliff bowl up_mid,s2:magnet=3 s4:magnet=3 s6:tunnel=5 r4:cannon=4
+구름먹는펭귄,3.3e34,punch=43 length=49 body=70 tailwind=70 wing=60 gold=43 jet=38 flap=54,up_mid up_mid drop cliff bowl hump hump up_mid,s1:cloud=4 s3:cloud=4 s5:cloud=4 r7:cloud=5
+퇴근하고싶다,5.8e28,punch=56 length=33 body=28 tailwind=47 wing=38 gold=28 jet=80 flap=24,drop gap gap gap up_low,s4:booster=4 s6:booster=4 r4:booster=3
+복주머니부자,7.1e23,punch=44 length=44 body=44 tailwind=39 wing=39 gold=94 jet=39 flap=39,loop loop loop bigloop drop up_mid,s1:magnet=4 s3:magnet=4 s5:magnet=4 s7:magnet=3 r5:spring=3
+물수제비,4.6e18,punch=32 length=29 body=24 tailwind=29 wing=29 gold=21 jet=24 flap=32,hump hump hump hump hump up_low,s3:ice_ramp=4 s6:spring=3
+한번만더,9.2e15,punch=25 length=25 body=25 tailwind=25 wing=25 gold=25 jet=25 flap=33,drop loop drop loop up_mid,s2:spin_gate=3 s5:ice_ramp=3 r4:spring=3
+얼음깨기,2.7e12,punch=39 length=19 body=16 tailwind=14 wing=12 gold=14 jet=12 flap=10,cliff bowl up_mid,s4:tunnel=3 r2:cannon=2
+생선주세요,8.8e8,punch=11 length=11 body=23 tailwind=11 wing=11 gold=14 jet=9 flap=11,down bowl hump up_low,s3:magnet=2 s5:ice_ramp=2
+꽁꽁언발,3.1e6,punch=13 length=16 body=11 tailwind=13 wing=11 gold=13 flap=13,drop gap up_mid,s3:tunnel=2 r2:spring=2
+뒤뚱뒤뚱,42800,punch=11 length=11 body=11 tailwind=6 wing=6 gold=11 flap=15,down loop up_low,s4:spring=1
+첫비행기념,2650,punch=12 length=12 body=12 gold=12 flap=12,down up_low,s3:spin_gate=1
+배고픈펭귄,310,punch=15 length=9 gold=15 flap=9,,

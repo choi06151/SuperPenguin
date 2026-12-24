@@ -5,7 +5,7 @@ namespace SkyCastle.InGame
 {
     /// <summary>
     /// 곡선을 따라 휘어지는 얼음 띠. 가로로 이어지는 그림을 메시에 입힌다.
-    /// 슬라이드 그림처럼 두께를 세로로 재서(법선 방향이 아님) 슬라이드와 단면이 맞고, 급하게 꺾여도 안쪽이 접히지 않는다. 두께가 일정해야 그림이 찌그러지지 않는다.
+    /// 슬라이드 그림처럼 두께를 세로로 재서(법선 방향이 아님) 슬라이드와 단면이 맞고, 급하게 꺾여도 안쪽이 접히지 않는다. 가파른 곳은 곡선이 정해 주는 방향으로 눕혀 재서 얇아 보이지 않게 한다. 두께가 일정해야 그림이 찌그러지지 않는다.
     /// 360도 루프에서만 곡선이 정해 주는 방향(원의 안쪽)으로 두께를 잰다.
     /// </summary>
     public sealed class RampRibbon : MonoBehaviour
@@ -83,8 +83,14 @@ namespace SkyCastle.InGame
                 AddColumn(points[i], curve.Ups[i], along);
             }
 
+            var extra = first == 0 ? 1 : 0; // 맨 앞에 겹치려고 넣은 칸
             for (var i = 0; i < _vertices.Count - 2; i += 2)
             {
+                if (curve.IsBroken(first + i / 2 - extra))
+                {
+                    continue;
+                }
+
                 _triangles.Add(i);
                 _triangles.Add(i + 2);
                 _triangles.Add(i + 1);
@@ -100,7 +106,10 @@ namespace SkyCastle.InGame
             _mesh.RecalculateBounds();
 
             var end = points[points.Count - 1];
+            var up = curve.Ups[points.Count - 1];
             _cap.transform.localPosition = new Vector3(end.x, end.y, 0);
+            _cap.transform.localRotation = Quaternion.FromToRotation(Vector3.up, up);
+            _cap.transform.localScale = new Vector3(1, up.magnitude, 1);
         }
 
         private void AddColumn(Vector2 point, Vector2 up, float along)

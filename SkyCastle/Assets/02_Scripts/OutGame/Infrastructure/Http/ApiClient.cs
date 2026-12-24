@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -17,13 +18,36 @@ namespace SkyCastle.Infrastructure
             ContractResolver = new DefaultContractResolver { NamingStrategy = new SnakeCaseNamingStrategy() },
         };
 
+        // 이 경로들만 로그인하기 전에 부른다
+        private static readonly string[] OpenPaths = { "/auth/signup", "/auth/login", "/auth/quick", "/auth/refresh" };
+
         private readonly string _baseUrl;
+        private readonly SavedSession _saved;
         private Tokens _tokens;
 
-        public ApiClient(string baseUrl) => _baseUrl = baseUrl;
+        /// <param name="saved">로그인을 이 기기에 남길 곳. null이면 남기지 않는다.</param>
+        public ApiClient(string baseUrl, SavedSession saved = null)
+        {
+            _baseUrl = baseUrl;
+            _saved = saved;
+        }
 
-        public async Awaitable AuthenticateAsync(string path, object body) =>
-            _tokens = await SendAsync<Tokens>("POST", path, body);
+        internal async Awaitable<T> AuthenticateAsync<T>(string path, object body) where T : Tokens
+        {
+            var tokens = await SendAsync<T>("POST", path, body);
+            Adopt(tokens);
+            return tokens;
+        }
+
+        /// <summary>남겨 둔 갱신 토큰으로 다시 들어간다. 토큰은 한 번 쓰면 새것으로 바뀐다.</summary>
+        public async Awaitable ResumeAsync(string refreshToken) =>
+            await AuthenticateAsync<Tokens>("/auth/refresh", new { refreshToken });
+
+        internal void Adopt(Tokens tokens)
+        {
+            _tokens = tokens;
+            _saved?.KeepToken(tokens.RefreshToken);
+        }
 
         public Awaitable<T> GetAsync<T>(string path) => SendWithRefreshAsync<T>("GET", path, null);
 
@@ -39,7 +63,7 @@ namespace SkyCastle.Infrastructure
             }
             catch (ServiceException exception) when (exception.Code == "UNAUTHORIZED" && _tokens != null)
             {
-                await AuthenticateAsync("/auth/refresh", new { _tokens.RefreshToken });
+                await ResumeAsync(_tokens.RefreshToken);
                 return await SendAsync<T>(method, path, body);
             }
         }
@@ -57,7 +81,7 @@ namespace SkyCastle.Infrastructure
                     request.SetRequestHeader("Content-Type", "application/json");
                 }
 
-                if (_tokens != null && !path.StartsWith("/auth"))
+                if (_tokens != null && Array.IndexOf(OpenPaths, path) < 0)
                 {
                     request.SetRequestHeader("Authorization", "Bearer " + _tokens.AccessToken);
                 }
