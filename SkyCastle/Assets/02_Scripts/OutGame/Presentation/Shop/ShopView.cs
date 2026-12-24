@@ -100,6 +100,7 @@ namespace SkyCastle.Presentation
 
         private void PickUp(PartCardView card, Vector2 position)
         {
+            _sounds.Play(SoundId.Tap);
             _ghostImage.sprite = card.Icon;
             _ghostImage.transform.localRotation = card.IconRotation;
             _ghost.gameObject.SetActive(true);

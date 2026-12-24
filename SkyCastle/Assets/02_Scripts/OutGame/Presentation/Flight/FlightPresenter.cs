@@ -11,6 +11,7 @@ namespace SkyCastle.Presentation
         private const float SkyNoticeSeconds = 1f;
         private const float BoostNoticeSeconds = 1.4f;
         private const double HugeDrop = 2;
+        private const float ZoneSoundGap = 0.5f; // 구간을 연달아 넘으면 이만큼(초)에 한 번만 소리를 낸다
 
         private readonly IFlightView _view;
         private readonly INoticeView _notices;
@@ -23,6 +24,7 @@ namespace SkyCastle.Presentation
         private float _skyNoticeUntil;
         private bool _spinning;
         private int _zone;
+        private float _nextZoneSound;
         private int _bestTier; // 접속한 뒤로 도달한 가장 높은 속도 단계
 
         public FlightPresenter(IFlightView view, INoticeView notices, ISoundPlayer sounds, GameState state, WorldMap world, RampService ramp)
@@ -53,6 +55,7 @@ namespace SkyCastle.Presentation
             {
                 _zone = zone;
                 _notices.ShowBanner($"{_world.Heights.NameOf(zone)} 돌파!");
+                PlayZoneSound();
             }
 
             var places = _world.Distances;
@@ -63,6 +66,15 @@ namespace SkyCastle.Presentation
                 : flaps < HintFlaps ? _flapHint
                 : _spinning ? $"{FlightTexts.Spin(turns)}!" : "";
             _view.ShowDistance(NumberFormat.Distance(distance), places.NameOf(region), notice);
+        }
+
+        private void PlayZoneSound()
+        {
+            if (Time.time >= _nextZoneSound)
+            {
+                _nextZoneSound = Time.time + ZoneSoundGap;
+                _sounds.Play(SoundId.Speed, 1.3f);
+            }
         }
 
         /// <summary>날갯짓했다. 소리 높이를 조금씩 바꿔 연달아 눌러도 지루하지 않게 한다.</summary>
@@ -123,6 +135,7 @@ namespace SkyCastle.Presentation
             if (gain < 1)
             {
                 ShowBonus("힘이 빠졌다...", speed, BonusPaper.Miss);
+                _sounds.Play(SoundId.Fail, 1.2f);
                 return;
             }
 

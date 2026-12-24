@@ -10,6 +10,7 @@ namespace SkyCastle.Presentation
     public sealed class ResultPresenter
     {
         private const float RecoverSeconds = 1.1f; // 펭귄이 빠져나와 정신을 차릴 때까지
+        private const float RecordPitch = 1.2f; // 신기록 소리의 높이. 강화할 때보다 들뜨게
         private const double GoodRamp = 1.1; // 점프대에서 이만큼 빨라졌으면 덕분이라고 적는다
 
         private readonly IGameView _view;
@@ -48,6 +49,11 @@ namespace SkyCastle.Presentation
             var after = _state.Player.Money;
             var before = Math.Max(0, after - result.Money);
             await _wallet.CountAsync(before, after, NumberFormat.Best(_state.Player.Intel), NumberFormat.Money);
+            if (result.IsBest)
+            {
+                _sounds.Play(SoundId.Upgrade, RecordPitch); // 착지 직후의 고요를 깨지 않게 돈이 다 올라간 뒤에 낸다
+            }
+
             await Awaitable.WaitForSecondsAsync(RecoverSeconds);
             SaveAsync();
         }

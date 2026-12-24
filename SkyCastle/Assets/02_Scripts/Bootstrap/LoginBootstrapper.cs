@@ -1,4 +1,5 @@
 using SkyCastle.Domain;
+using SkyCastle.InGame;
 using SkyCastle.Presentation;
 using SkyCastle.UseCases;
 using UnityEngine;
@@ -12,16 +13,19 @@ namespace SkyCastle.Bootstrap
         public const string SceneName = "Login";
 
         [SerializeField] private LoginView _view;
+        [SerializeField] private SoundBoard _sounds;
+        [SerializeField] private LoginAudio _audio;
 
         private void Start()
         {
             Application.targetFrameRate = 60;
             Application.runInBackground = true;
+            SoundSetting.Restore(); // 지난번에 소리를 껐으면 첫 화면도 조용하다
             var quick = BackendFactory.Quick();
-            _ = new LoginPresenter(_view, quick.Auth, LoginAsync, () => QuickStartAsync(quick));
+            _ = new LoginPresenter(_view, _sounds, quick.Auth, LoginAsync, () => QuickStartAsync(quick));
         }
 
-        private static async Awaitable LoginAsync(LoginRequest request)
+        private async Awaitable LoginAsync(LoginRequest request)
         {
             var backend = BackendFactory.Online();
             var session = new SessionService(backend);
@@ -30,15 +34,15 @@ namespace SkyCastle.Bootstrap
                 : await session.LoginAsync(request.LoginId, request.Password), false);
         }
 
-        private static async Awaitable QuickStartAsync(Backend backend)
+        private async Awaitable QuickStartAsync(Backend backend)
         {
             var isNew = !backend.Auth.CanResume;
             Enter(backend, await new SessionService(backend).QuickStartAsync(), isNew);
         }
 
-        private static void Enter(Backend backend, GameState state, bool isNamedForMe)
+        private void Enter(Backend backend, GameState state, bool isNamedForMe)
         {
-            SessionContext.Set(backend, state, isNamedForMe);
+            SessionContext.Set(backend, state, isNamedForMe, _audio.MusicTime);
             SceneManager.LoadScene(GameBootstrapper.SceneName);
         }
     }

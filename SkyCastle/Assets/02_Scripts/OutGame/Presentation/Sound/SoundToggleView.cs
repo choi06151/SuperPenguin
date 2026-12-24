@@ -6,8 +6,6 @@ namespace SkyCastle.Presentation
     /// <summary>소리를 켜고 끄는 버튼. 고른 값은 다음 접속에도 남는다.</summary>
     public sealed class SoundToggleView : MonoBehaviour
     {
-        private const string MutedKey = "sound_muted";
-
         [SerializeField] private Button _button;
         [SerializeField] private Image _icon;
         [SerializeField] private Sprite _on;
@@ -15,15 +13,17 @@ namespace SkyCastle.Presentation
 
         private void Awake()
         {
-            _button.onClick.AddListener(() => Apply(AudioListener.volume > 0));
-            Apply(PlayerPrefs.GetInt(MutedKey, 0) == 1);
+            _button.onClick.AddListener(Toggle);
+            SoundSetting.Restore();
+            ShowIcon();
         }
 
-        private void Apply(bool muted)
+        private void Toggle()
         {
-            AudioListener.volume = muted ? 0 : 1;
-            _icon.sprite = muted ? _off : _on;
-            PlayerPrefs.SetInt(MutedKey, muted ? 1 : 0);
+            SoundSetting.SetMuted(!SoundSetting.IsMuted);
+            ShowIcon();
         }
+
+        private void ShowIcon() => _icon.sprite = SoundSetting.IsMuted ? _off : _on;
     }
 }

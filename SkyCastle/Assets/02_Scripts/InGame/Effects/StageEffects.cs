@@ -96,6 +96,9 @@ namespace SkyCastle.InGame
         /// <summary>펭귄의 몸집(0~1). 클수록 덜 다가간다.</summary>
         public void SetBulk(float bulk) => _work.SetBulk(bulk);
 
+        /// <summary>로그인 화면에서 듣던 배경음악을 그 자리(초)부터 잇는다.</summary>
+        public void ContinueMusic(float time) => _audio.ContinueMusic(time);
+
         /// <summary>발사 버튼을 눌렀다. 펀치를 기다리며 움찔하고, 음악이 멈춘다.</summary>
         public void Brace(Vector3 at)
         {

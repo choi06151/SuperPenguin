@@ -48,7 +48,8 @@ create table exam_results (
 create function init_player(p_user uuid, p_nickname text) returns void language plpgsql as $$
 begin
   insert into profiles(user_id, nickname) values (p_user, p_nickname);
-  insert into player_state(user_id) values (p_user);
+  insert into player_state(user_id, money)
+    values (p_user, coalesce((select value::double precision from game_config where key = 'start_money'), 0));  -- 시드머니
 end $$;
 
 -- 저장: 검증과 진행 상황 갱신을 한 트랜잭션으로 한다. 최고 기록을 넘긴 시각도 남겨 순위 동점을 가른다.

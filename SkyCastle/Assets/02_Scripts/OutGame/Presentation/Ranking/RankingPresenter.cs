@@ -37,6 +37,7 @@ namespace SkyCastle.Presentation
             _world = world;
             _service = service;
             _view.Opened += Open;
+            _view.Closed += () => _sounds.Play(SoundId.Tap);
             _view.RowClicked += index => Picked?.Invoke(_board.Distance[index]);
             Draw();
         }
@@ -157,6 +158,7 @@ namespace SkyCastle.Presentation
 
         private async void Open()
         {
+            _sounds.Play(SoundId.Tap);
             Draw();
             ShowHint(VisitHint);
             _view.ScrollToTop();

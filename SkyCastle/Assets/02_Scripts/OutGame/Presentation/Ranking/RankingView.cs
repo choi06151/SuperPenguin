@@ -30,6 +30,8 @@ namespace SkyCastle.Presentation
 
         /// <summary>순위표를 열었다.</summary>
         public event Action Opened;
+        /// <summary>닫기 버튼을 눌렀다.</summary>
+        public event Action Closed;
         /// <summary>목록에서 위에서 몇 번째(0부터) 줄을 눌렀다.</summary>
         public event Action<int> RowClicked;
 
@@ -40,7 +42,11 @@ namespace SkyCastle.Presentation
                 _panel.SetActive(true);
                 Opened?.Invoke();
             });
-            _close.onClick.AddListener(() => _panel.SetActive(false));
+            _close.onClick.AddListener(() =>
+            {
+                _panel.SetActive(false);
+                Closed?.Invoke();
+            });
             for (var i = 0; i < _rows.Length; i++)
             {
                 var index = i;

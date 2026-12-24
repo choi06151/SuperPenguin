@@ -151,4 +151,5 @@ insert into universities (id, name, min_intel, axis) values
 insert into game_config values
  ('exam_at','2026-12-24T18:00:00+09:00'),
  ('record_base_digits','20'),
- ('record_digits_per_min','8');
+ ('record_digits_per_min','8'),
+ ('start_money','100000');

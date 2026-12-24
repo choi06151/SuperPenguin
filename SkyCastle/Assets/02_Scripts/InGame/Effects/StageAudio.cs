@@ -46,6 +46,9 @@ namespace SkyCastle.InGame
         /// <summary>지금 화면에서 얼마나 빠른가(0~1).</summary>
         public void SetSpeed(float speed) => _target = speed;
 
+        /// <summary>배경음악을 그 자리(초)부터 잇는다.</summary>
+        public void ContinueMusic(float time) => _music.time = time;
+
         /// <summary>발사 버튼을 눌렀다. 펀치 소리만 들리도록 배경음악을 멈춘다.</summary>
         public void Hush()
         {

@@ -43,6 +43,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         db.execute("insert into auth.users values (%s)", (user,))
         db.execute("select init_player(%s,'tester')", (user,))
 
+        SEED = 100000  # 새 펭귄은 시드머니를 갖고 시작한다
+        assert call("select money from player_state where user_id = %s", user) == SEED
         assert save(0, 5000, 6000, 900)["version"] == 1
         assert save(0, 5000, 6000)["error"] == "VERSION_CONFLICT"
         assert save(1, 5000, 10)["error"] == "INVALID_PROGRESS"          # 지능 감소
@@ -164,5 +166,27 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         db.execute("update player_state set intel = 0 where user_id = %s", (others["newbie"],))
         assert call("select get_visit('newbie')") == {"error": "NO_PLAYER"}  # 한 번도 안 난 펭귄은 순위에도 없다
         assert not call("select has_function_privilege('anon','get_visit(text)','execute')")
+        # 14: 예전 init_player에서 올려도 새 계정은 시드머니를 받고, 이미 플레이한 계정의 돈은 그대로다
+        db.execute("""delete from game_config where key = 'start_money';
+                      create or replace function init_player(p_user uuid, p_nickname text) returns void language plpgsql as $$
+                      begin insert into profiles values (p_user, p_nickname); insert into player_state(user_id) values (p_user); end $$""")
+
+        def join(name):
+            others[name] = uuid.uuid4()
+            db.execute("insert into auth.users values (%s)", (others[name],))
+            db.execute("select init_player(%s,%s)", (others[name], name))
+            return others[name]
+
+        def money(player):
+            return call("select money from player_state where user_id = %s", player)
+
+        waiting, broke = join("waiting"), join("broke")
+        db.execute("update player_state set version = 3 where user_id = %s", (broke,))  # 플레이하다 다 쓴 사람
+        before = money(user)
+        assert money(waiting) == 0
+        for _ in range(2):
+            db.execute((SQL / "14_start_money.sql").read_text(encoding="utf-8"))
+        assert (money(waiting), money(broke), money(user), money(join("late"))) == (SEED, 0, before, SEED)
+        assert not call("select has_function_privilege('anon','init_player(uuid,text)','execute')")
         print("SQL OK")
     server.cleanup()

@@ -55,6 +55,7 @@ namespace SkyCastle.Presentation
             var password = Changed(_view.Password, _account.Password ?? "");
             if (nickname == null && loginId == null && password == null)
             {
+                _sounds.Play(SoundId.Deny);
                 _view.ShowStatus("바뀐 것이 없어요");
                 return;
             }
@@ -64,6 +65,7 @@ namespace SkyCastle.Presentation
                 ?? (password == null ? null : AccountRules.CheckPassword(password));
             if (problem != null)
             {
+                _sounds.Play(SoundId.Deny);
                 _view.ShowStatus(problem);
                 return;
             }

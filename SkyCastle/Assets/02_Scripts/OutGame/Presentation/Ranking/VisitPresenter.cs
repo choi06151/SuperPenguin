@@ -62,6 +62,7 @@ namespace SkyCastle.Presentation
             }
             catch (ServiceException)
             {
+                _sounds.Play(SoundId.Deny);
                 ShowStatus("놀러 가지 못했어요. 다시 눌러 주세요");
             }
             finally

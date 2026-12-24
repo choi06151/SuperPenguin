@@ -8,6 +8,7 @@ namespace SkyCastle.Presentation
     public sealed class LoginPresenter
     {
         private readonly ILoginView _view;
+        private readonly ISoundPlayer _sounds;
         private readonly IAuthGateway _quickAuth;
         private readonly Func<LoginRequest, Awaitable> _login;
         private readonly Func<Awaitable> _quickStart;
@@ -15,9 +16,11 @@ namespace SkyCastle.Presentation
         /// <param name="quickAuth">바로 시작 버튼이 쓰는 곳. 남아 있는 계정을 알려 준다.</param>
         /// <param name="login">아이디로 들어간다.</param>
         /// <param name="quickStart">가입 없이 바로 들어간다.</param>
-        public LoginPresenter(ILoginView view, IAuthGateway quickAuth, Func<LoginRequest, Awaitable> login, Func<Awaitable> quickStart)
+        public LoginPresenter(ILoginView view, ISoundPlayer sounds, IAuthGateway quickAuth, Func<LoginRequest, Awaitable> login,
+            Func<Awaitable> quickStart)
         {
             _view = view;
+            _sounds = sounds;
             _quickAuth = quickAuth;
             _login = login;
             _quickStart = quickStart;
@@ -44,6 +47,7 @@ namespace SkyCastle.Presentation
             var problem = request.Validate();
             if (problem != null)
             {
+                _sounds.Play(SoundId.Deny);
                 _view.ShowStatus(problem);
                 return;
             }
@@ -53,6 +57,7 @@ namespace SkyCastle.Presentation
 
         private async void Enter(Func<Awaitable> enter)
         {
+            _sounds.Play(SoundId.Tap);
             _view.SetInteractable(false);
             _view.ShowStatus("서버 접속 중... (처음에는 1분쯤 걸릴 수 있어요)");
             try
@@ -61,6 +66,7 @@ namespace SkyCastle.Presentation
             }
             catch (ServiceException exception)
             {
+                _sounds.Play(SoundId.Deny);
                 _view.ShowStatus(ServiceMessages.Describe(exception));
                 ShowQuickStart(); // 남아 있던 계정이 풀렸으면 바로 시작으로 바뀐다
                 _view.SetInteractable(true);

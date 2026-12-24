@@ -35,6 +35,7 @@ namespace SkyCastle.Bootstrap
         {
             Application.targetFrameRate = 60;
             Application.runInBackground = true;
+            _effects.ContinueMusic(SessionContext.MusicTime);
             var backend = SessionContext.Backend;
             var state = SessionContext.State;
             if (state == null)
