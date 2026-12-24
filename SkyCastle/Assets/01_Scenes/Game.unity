@@ -593,6 +593,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: SkyCastle.Bootstrap::SkyCastle.Bootstrap.GameBootstrapper
   _director: {fileID: 1093779670}
   _view: {fileID: 1689100922}
+  _shopView: {fileID: 1689100931}
+  _flightView: {fileID: 1689100932}
+  _walletView: {fileID: 1689100933}
+  _sounds: {fileID: 1689100934}
   _board: {fileID: 1432933028}
   _ramp: {fileID: 1600179862}
   _effects: {fileID: 200915314}
@@ -44193,6 +44197,15 @@ GameObject:
   m_Component:
   - component: {fileID: 1093779671}
   - component: {fileID: 1093779670}
+  - component: {fileID: 1093779672}
+  - component: {fileID: 1093779673}
+  - component: {fileID: 1093779674}
+  - component: {fileID: 1093779675}
+  - component: {fileID: 1093779676}
+  - component: {fileID: 1093779677}
+  - component: {fileID: 1093779678}
+  - component: {fileID: 1093779679}
+  - component: {fileID: 1093779680}
   m_Layer: 0
   m_Name: FlightDirector
   m_TagString: Untagged
@@ -44212,25 +44225,149 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d8762579051de34889a024310e0b5e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.FlightDirector
+  _track: {fileID: 1093779674}
+  _slideAct: {fileID: 1093779676}
+  _flightAct: {fileID: 1093779679}
+  _touchdown: {fileID: 1093779680}
+  _forecaster: {fileID: 1093779675}
+  _scroll: {fileID: 1093779672}
+  _editView: {fileID: 1093779673}
+  _scenery: {fileID: 1336152268}
+  _ground: {fileID: 520106753}
+  _sky: {fileID: 576952806}
+  _effects: {fileID: 200915314}
   _penguin: {fileID: 676617782}
   _animator: {fileID: 676617781}
-  _slide: {fileID: 1690465964}
-  _ramp: {fileID: 1600179862}
-  _board: {fileID: 1432933028}
-  _scenery: {fileID: 1336152268}
+  _gear: {fileID: 1093779677}
+  _idle: {fileID: 676617786}
+  _greetSeconds: 1.5
+--- !u!114 &1093779672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a58eca5e2afcf6a4f8180c6687a64f48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.StageScroll
   _slideRoot: {fileID: 1121041337}
   _groundRoot: {fileID: 520106752}
   _water: {fileID: 900000002}
-  _ground: {fileID: 520106753}
   _waterTile: 12
-  _splash: {fileID: 1680859043}
+  _ground: {fileID: 520106753}
+  _effects: {fileID: 200915314}
+  _groundY: -2.9
+  _flightSpot: {x: 0, y: 2}
+--- !u!114 &1093779673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f53239c8839b4214b8e2cbbd598c1579, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.EditView
+  _slide: {fileID: 1690465964}
+  _ramp: {fileID: 1600179862}
+  _scroll: {fileID: 1093779672}
+  _effects: {fileID: 200915314}
+  _editShift: 3.5
+  _panStep: 3
+  _editMargin: 3
+--- !u!114 &1093779674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 827874365e003a240a843cd056b3a72e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.LaunchTrack
+  _slide: {fileID: 1690465964}
+  _ramp: {fileID: 1600179862}
+  _board: {fileID: 1432933028}
+  _scroll: {fileID: 1093779672}
+  _startX: -3.1
+  _slopeSpan: 0.5
+  _exitSpan: 0.6
+  _run:
+    _gravity: 9.8
+    _friction: 0.2
+    _minSpeed: 0.5
+    _gapDrop: 0.35
+    _springAngle: 30
+    _visualKnee: 7
+    _visualLog: 3.4
+    _ride:
+      _speed: {x: 3, y: 42}
+      _enterSpeed: 18
+      _softness: 6
+      _notable: 1.4
+      _longestSeconds: 7
+      _settle: 3
+--- !u!114 &1093779675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c51508de6cbec924e89fd3a3b953922a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.FlightForecaster
+  _track: {fileID: 1093779674}
+  _scroll: {fileID: 1093779672}
+--- !u!114 &1093779676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce134065567a37e4bb26675509d1aff0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.SlideAct
+  _penguin: {fileID: 676617782}
+  _animator: {fileID: 676617781}
+  _pop: {fileID: 676617784}
   _punch: {fileID: 1369230456}
+  _track: {fileID: 1093779674}
+  _scroll: {fileID: 1093779672}
+  _effects: {fileID: 200915314}
+  _punchDelay: 0.4
+  _punchStop: 0.1
+  _hopHeight: 2.2
+  _hopSeconds: 0.45
+  _leapHeight: 1.1
+  _humpHeight: 1.3
+  _bodyCenter: 0.45
+--- !u!114 &1093779677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 665f61bd3ef91d64d951c0c022026ea1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.PenguinGear
   _outfit: {fileID: 676617783}
   _wings: {fileID: 737048239}
-  _sky: {fileID: 576952806}
-  _effects: {fileID: 200915314}
-  _idle: {fileID: 676617786}
-  _pop: {fileID: 676617784}
   _looks:
   - {fileID: 1778238084}
   - {fileID: 191285803}
@@ -44241,70 +44378,107 @@ MonoBehaviour:
   _jet: {fileID: 1954443195}
   _balloons: {fileID: 668074723}
   _jetShow: 1.4
+--- !u!114 &1093779678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ff513b541155f546a26be34063427d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.FlightPose
+  _penguin: {fileID: 676617782}
+  _animator: {fileID: 676617781}
+  _pop: {fileID: 676617784}
+  _smoothTime: 0.3
+  _visualTurns: 3
+  _rollSpeed: 900
+  _tuckAngle: 70
+  _riseStretch: 0.2
+  _fallSquash: 0.14
+  _flailSeconds: 1.1
+  _flailAngle: 15
+  _flailSpeed: 36
+--- !u!114 &1093779679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65597877190da7547ac7f6b1dfa1b888, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.FlightAct
+  _penguin: {fileID: 676617782}
+  _gear: {fileID: 1093779677}
+  _pose: {fileID: 1093779678}
+  _track: {fileID: 1093779674}
+  _scroll: {fileID: 1093779672}
+  _scenery: {fileID: 1336152268}
+  _ground: {fileID: 520106753}
+  _sky: {fileID: 576952806}
+  _effects: {fileID: 200915314}
+  _pacing:
+    _cruise: {x: 6, y: 45}
+    _cruiseDigits: 16
+    _cruiseCurve: 0.7
+    _cruiseBeyond: {x: 0.4, y: 20}
+    _burst: 1
+    _burstSeconds: 0.5
+    _plainBurst: 0.4
+    _burstFull: 4
+    _weakest: 0.25
+    _plungeSeconds: 0.35
+    _weakSeconds: 0.5
+    _brakeSeconds: 0.8
+    _brake: 0.45
+    _maxHaste: 4
+    _maxClimb: 0.8
+    _minRise: 0.14
+    _minPeak: 28
+    _longestSeconds: 13
+    _hurrySeconds: 1
+  _tailwind:
+    _interval: 1.3
+    _push: 1.6
+    _haste: 0.8
+    _fade: 0.6
+  _flapSeconds: 5
   _jetSeconds: 2.6
   _bounceSeconds: 2
-  _gustInterval: 1.3
-  _gustPush: 1.6
-  _gustHaste: 0.8
-  _gustFade: 0.6
-  _startX: -3.1
-  _punchDelay: 0.4
-  _gravity: 9.8
-  _friction: 0.2
-  _smoothTime: 0.3
-  _flightSpot: {x: 0, y: 2}
-  _groundY: -2.9
-  _editShift: 3.5
-  _panStep: 3
-  _editMargin: 3
-  _greetSeconds: 1.5
-  _visualKnee: 7
-  _visualLog: 3.4
-  _stickDepth: 0.25
-  _hopHeight: 2.2
-  _hopSeconds: 0.45
-  _leapHeight: 1.1
-  _humpHeight: 1.3
-  _gapDrop: 0.35
-  _ride:
-    _speed: {x: 3, y: 42}
-    _enterSpeed: 18
-    _softness: 6
-    _notable: 1.4
-    _longestSeconds: 7
-    _settle: 3
-  _slopeSpan: 0.5
-  _bodyCenter: 0.45
-  _visualTurns: 3
-  _flapSeconds: 5
-  _longestSeconds: 13
-  _hurrySeconds: 1
-  _cruise: {x: 6, y: 45}
-  _cruiseDigits: 16
-  _cruiseCurve: 0.7
-  _cruiseBeyond: {x: 0.4, y: 20}
-  _burst: 1
-  _burstSeconds: 0.5
-  _plainBurst: 0.4
-  _burstFull: 4
-  _weakest: 0.25
-  _plungeSeconds: 0.35
-  _weakSeconds: 0.5
-  _brakeSeconds: 0.8
-  _brake: 0.45
-  _maxHaste: 4
-  _maxClimb: 0.8
-  _minRise: 0.14
-  _minPeak: 28
   _flapBounce: 0.5
   _flapSettle: 0.25
   _skyQuiet: 2
   _skySideways: 0.4
-  _exitSpan: 0.6
-  _springAngle: 30
-  _minSpeed: 0.5
-  _rollSpeed: 900
-  _tuckAngle: 70
+  _bumpStop: 0.05
+--- !u!114 &1093779680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093779669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abad6f7f611df0e47b879fe71c2f4ff1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.InGame::SkyCastle.InGame.TouchdownAct
+  _penguin: {fileID: 676617782}
+  _animator: {fileID: 676617781}
+  _pop: {fileID: 676617784}
+  _gear: {fileID: 1093779677}
+  _scroll: {fileID: 1093779672}
+  _scenery: {fileID: 1336152268}
+  _ground: {fileID: 520106753}
+  _splash: {fileID: 1680859043}
+  _effects: {fileID: 200915314}
+  _stickDepth: 0.25
+  _deepStick: 0.5
   _stuckAngle: -165
   _stuckHeight: 0.22
   _propRise: 0.38
@@ -44313,14 +44487,6 @@ MonoBehaviour:
   _landing: {fileID: 766555779}
   _standDrop: 0.95
   _crowdRoom: 14
-  _punchStop: 0.1
-  _bumpStop: 0.05
-  _deepStick: 0.5
-  _riseStretch: 0.2
-  _fallSquash: 0.14
-  _flailSeconds: 1.1
-  _flailAngle: 15
-  _flailSpeed: 36
 --- !u!4 &1093779671
 Transform:
   m_ObjectHideFlags: 0
@@ -69833,6 +69999,10 @@ GameObject:
   - component: {fileID: 1689100925}
   - component: {fileID: 1689100924}
   - component: {fileID: 1689100922}
+  - component: {fileID: 1689100931}
+  - component: {fileID: 1689100932}
+  - component: {fileID: 1689100933}
+  - component: {fileID: 1689100934}
   - component: {fileID: 1689100927}
   - component: {fileID: 1689100928}
   - component: {fileID: 1689100929}
@@ -69856,20 +70026,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b11a3daeff967a7468fe02cbbfbd517a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SkyCastle.Presentation::SkyCastle.Presentation.GameView
-  _money: {fileID: 1848024479}
-  _best: {fileID: 1083200258}
-  _flightSign: {fileID: 626278969}
-  _distance: {fileID: 1687881362}
-  _region: {fileID: 1209252826}
-  _regionMotion: {fileID: 1333453911}
-  _notice: {fileID: 416549406}
-  _result: {fileID: 1079132766}
-  _award: {fileID: 1495242812}
+  _shop: {fileID: 1689100931}
+  _flight: {fileID: 1689100932}
+  _wallet: {fileID: 1689100933}
+  _sounds: {fileID: 1689100934}
   _message: {fileID: 117463595}
+  _banner: {fileID: 1635508867}
+  _award: {fileID: 1495242812}
+  _result: {fileID: 1079132766}
   _launch: {fileID: 1572976404}
   _panLeft: {fileID: 1970566002}
   _panRight: {fileID: 66744083}
-  _cards:
+  _stageTouch: {fileID: 370711522}
+  _ending: {fileID: 821408316}
+  _endingClose: {fileID: 1786625869}
+--- !u!114 &1689100931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689100921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcccc996ad05a0d49a8a4db75ef4dde8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.Presentation::SkyCastle.Presentation.ShopView
+  _root: {fileID: 1224054235}
+  _sounds: {fileID: 1689100934}
+  _scroll: {fileID: 2023209192}
+  _tabs:
+  - {fileID: 896780762}
+  - {fileID: 1471387653}
+  - {fileID: 1929787269}
+  _upgradeCards:
   - {fileID: 152817149}
   - {fileID: 1557061871}
   - {fileID: 63541931}
@@ -69878,10 +70068,6 @@ MonoBehaviour:
   - {fileID: 1917731401}
   - {fileID: 42492154}
   - {fileID: 171035010}
-  _tabs:
-  - {fileID: 896780762}
-  - {fileID: 1471387653}
-  - {fileID: 1929787269}
   _partCards:
   - {fileID: 2055706304}
   - {fileID: 1450684036}
@@ -69892,7 +70078,7 @@ MonoBehaviour:
   - {fileID: 369857065}
   - {fileID: 1640363492}
   - {fileID: 106944274}
-  _shapeCards:
+  _pieceCards:
   - {fileID: 2128281260}
   - {fileID: 2133062270}
   - {fileID: 47432537}
@@ -69908,21 +70094,62 @@ MonoBehaviour:
   _ghost: {fileID: 1152766212}
   _ghostImage: {fileID: 1152766210}
   _boardTouch: {fileID: 2113358790}
-  _stageTouch: {fileID: 370711522}
+--- !u!114 &1689100932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689100921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a89e81fe9eb61e7469589563cbfd6b3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.Presentation::SkyCastle.Presentation.FlightView
+  _sign: {fileID: 626278969}
+  _distance: {fileID: 1687881362}
+  _region: {fileID: 1209252826}
+  _regionMotion: {fileID: 1333453911}
+  _notice: {fileID: 416549406}
+  _gauge: {fileID: 2105756500}
+  _bonuses: {fileID: 1814667365}
   _flapTouch: {fileID: 392050970}
-  _shopScroll: {fileID: 2023209192}
-  _shop: {fileID: 1224054235}
-  _wallet:
+--- !u!114 &1689100933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689100921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91c35faf90f34e345ba29d884838403e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.Presentation::SkyCastle.Presentation.WalletView
+  _money: {fileID: 1848024479}
+  _best: {fileID: 1083200258}
+  _panels:
   - {fileID: 1387616672}
   - {fileID: 1802642359}
-  _ending: {fileID: 821408316}
-  _endingClose: {fileID: 1786625869}
   _moneyMotion: {fileID: 1387616676}
   _coins: {fileID: 351838013}
-  _banner: {fileID: 1635508867}
-  _bonuses: {fileID: 1814667365}
-  _distanceGauge: {fileID: 2105756500}
   _audio: {fileID: 1689100927}
+  _coin: {fileID: 8300000, guid: d85fe09fc934e00419926cf28cf2f83e, type: 3}
+  _countDelay: 0.4
+  _countSeconds: 1.4
+  _tickInterval: 0.07
+--- !u!114 &1689100934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689100921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3384ee203ae651b46aa47d6c59791bf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SkyCastle.Presentation::SkyCastle.Presentation.SoundBoard
   _voices:
   - {fileID: 2063841896}
   - {fileID: 2063841895}
@@ -69932,32 +70159,51 @@ MonoBehaviour:
   - {fileID: 2063841891}
   - {fileID: 2063841890}
   - {fileID: 2063841889}
-  _coin: {fileID: 8300000, guid: d85fe09fc934e00419926cf28cf2f83e, type: 3}
-  _speedSound: {fileID: 8300000, guid: 9624d00418b292d47853ea92abfccded, type: 3}
-  _springSound: {fileID: 8300000, guid: 697ac8e120abebc4da21322c5bcef035, type: 3}
-  _spinSound: {fileID: 8300000, guid: 13f8fb78ca1865a40b8dee96e7726d38, type: 3}
-  _flapSound: {fileID: 8300000, guid: 7e1f69c35c82e7c4cad941d45f8737e3, type: 3}
-  _loopSound: {fileID: 8300000, guid: 8ebe11ed04ca9c042b48bfce56d69cc2, type: 3}
-  _failSound: {fileID: 8300000, guid: 2430f037f95934a4a89b38903637385c, type: 3}
-  _landmarkSound: {fileID: 8300000, guid: b42e74cefe99eb84c92daef6074d9fe8, type: 3}
-  _mealSound: {fileID: 8300000, guid: 5d4627c4e07792f408f042d08c1e45e3, type: 3}
-  _boomSound: {fileID: 8300000, guid: 2baa92998f379e44fb3590f86869c7f4, type: 3}
-  _upgradeSound: {fileID: 8300000, guid: ac73ccae54394bb4690e5d1e39b0092c, type: 3}
-  _tapSound: {fileID: 8300000, guid: 2f3d1139ccd61e7479aec2df51523c2e, type: 3}
-  _placeSound: {fileID: 8300000, guid: 83371c92381d68749a1736a362d57875, type: 3}
-  _removeSound: {fileID: 8300000, guid: 8f509f7c17dfdf04b9a8f7d9a13ab999, type: 3}
-  _denySound: {fileID: 8300000, guid: ef2a5313a99a3394e803ab1fdfe0b178, type: 3}
-  _jetSound: {fileID: 8300000, guid: b2a7cb944abba1f4b881d0e7cbda3375, type: 3}
-  _cloudSound: {fileID: 8300000, guid: 8749bc95731c0ae40b5f93f9dc928d47, type: 3}
-  _moneySound: {fileID: 8300000, guid: a999f05c20940934792bbbaed48d190a, type: 3}
-  _tunnelSound: {fileID: 8300000, guid: 3391ea31cc3e99f4e86d560539e5060a, type: 3}
-  _cannonSound: {fileID: 8300000, guid: 6d510e5a2e2d8e04a8910850dab10d07, type: 3}
-  _magnetSound: {fileID: 8300000, guid: 41c1ece9540d30e4393777a680592a1d, type: 3}
-  _balloonSound: {fileID: 8300000, guid: 549e338ccac45894c956d5281f6d0ec2, type: 3}
-  _hornSound: {fileID: 8300000, guid: 5d29340e7ef81be448ef68db1691b553, type: 3}
-  _countDelay: 0.4
-  _countSeconds: 1.4
-  _tickInterval: 0.07
+  _sounds:
+  - _id: 0
+    _clip: {fileID: 8300000, guid: 2f3d1139ccd61e7479aec2df51523c2e, type: 3}
+  - _id: 1
+    _clip: {fileID: 8300000, guid: 83371c92381d68749a1736a362d57875, type: 3}
+  - _id: 2
+    _clip: {fileID: 8300000, guid: 8f509f7c17dfdf04b9a8f7d9a13ab999, type: 3}
+  - _id: 3
+    _clip: {fileID: 8300000, guid: ef2a5313a99a3394e803ab1fdfe0b178, type: 3}
+  - _id: 4
+    _clip: {fileID: 8300000, guid: ac73ccae54394bb4690e5d1e39b0092c, type: 3}
+  - _id: 5
+    _clip: {fileID: 8300000, guid: 5d4627c4e07792f408f042d08c1e45e3, type: 3}
+  - _id: 6
+    _clip: {fileID: 8300000, guid: 7e1f69c35c82e7c4cad941d45f8737e3, type: 3}
+  - _id: 7
+    _clip: {fileID: 8300000, guid: 8ebe11ed04ca9c042b48bfce56d69cc2, type: 3}
+  - _id: 8
+    _clip: {fileID: 8300000, guid: 2430f037f95934a4a89b38903637385c, type: 3}
+  - _id: 9
+    _clip: {fileID: 8300000, guid: b42e74cefe99eb84c92daef6074d9fe8, type: 3}
+  - _id: 10
+    _clip: {fileID: 8300000, guid: 2baa92998f379e44fb3590f86869c7f4, type: 3}
+  - _id: 11
+    _clip: {fileID: 8300000, guid: 9624d00418b292d47853ea92abfccded, type: 3}
+  - _id: 12
+    _clip: {fileID: 8300000, guid: 697ac8e120abebc4da21322c5bcef035, type: 3}
+  - _id: 13
+    _clip: {fileID: 8300000, guid: 13f8fb78ca1865a40b8dee96e7726d38, type: 3}
+  - _id: 14
+    _clip: {fileID: 8300000, guid: 3391ea31cc3e99f4e86d560539e5060a, type: 3}
+  - _id: 15
+    _clip: {fileID: 8300000, guid: 6d510e5a2e2d8e04a8910850dab10d07, type: 3}
+  - _id: 16
+    _clip: {fileID: 8300000, guid: 41c1ece9540d30e4393777a680592a1d, type: 3}
+  - _id: 17
+    _clip: {fileID: 8300000, guid: 549e338ccac45894c956d5281f6d0ec2, type: 3}
+  - _id: 18
+    _clip: {fileID: 8300000, guid: 5d29340e7ef81be448ef68db1691b553, type: 3}
+  - _id: 19
+    _clip: {fileID: 8300000, guid: b2a7cb944abba1f4b881d0e7cbda3375, type: 3}
+  - _id: 20
+    _clip: {fileID: 8300000, guid: 8749bc95731c0ae40b5f93f9dc928d47, type: 3}
+  - _id: 21
+    _clip: {fileID: 8300000, guid: a999f05c20940934792bbbaed48d190a, type: 3}
 --- !u!224 &1689100923
 RectTransform:
   m_ObjectHideFlags: 0

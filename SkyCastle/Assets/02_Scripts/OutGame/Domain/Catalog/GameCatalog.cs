@@ -15,5 +15,8 @@ namespace SkyCastle.Domain
         public DateTimeOffset ServerNow { get; set; }
 
         public UpgradeDefinition FindUpgrade(string id) => Upgrades.Find(x => x.Id == id);
+
+        /// <summary>그 행의 effect_per_level. 강화의 효과나 규칙의 값이다. 없으면 0.</summary>
+        public double EffectOf(string id) => FindUpgrade(id)?.EffectPerLevel ?? 0;
     }
 }

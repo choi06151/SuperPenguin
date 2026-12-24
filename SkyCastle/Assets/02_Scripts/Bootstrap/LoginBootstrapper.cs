@@ -18,10 +18,10 @@ namespace SkyCastle.Bootstrap
             Application.targetFrameRate = 60;
             Application.runInBackground = true;
             var quick = BackendFactory.Quick();
-            _view.Initialize(SubmitAsync, () => QuickStartAsync(quick), quick.Auth);
+            _ = new LoginPresenter(_view, quick.Auth, LoginAsync, () => QuickStartAsync(quick));
         }
 
-        private static async Awaitable SubmitAsync(LoginRequest request)
+        private static async Awaitable LoginAsync(LoginRequest request)
         {
             var backend = BackendFactory.Online();
             var session = new SessionService(backend);

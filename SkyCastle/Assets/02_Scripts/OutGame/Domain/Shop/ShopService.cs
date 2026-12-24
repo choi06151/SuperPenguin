@@ -16,10 +16,13 @@ namespace SkyCastle.Domain
         private const string PowerRule = "cost_power";
 
         private readonly GameState _state;
+        private readonly ItemBook _items;
 
-        public ShopService(GameState state) => _state = state;
-
-        public UpgradeDefinition Find(string id) => _state.Catalog.FindUpgrade(id);
+        public ShopService(GameState state, ItemBook items)
+        {
+            _state = state;
+            _items = items;
+        }
 
         /// <summary>다음 한 레벨의 비용.</summary>
         public double Cost(string id) => CostAt(id, _state.Player.UpgradeLevel(id));
@@ -31,13 +34,13 @@ namespace SkyCastle.Domain
         /// <summary>지금 돈으로 이어서 살 수 있는 레벨 수.</summary>
         public int Affordable(string id)
         {
-            if (!IsUnlocked(id))
+            if (!_items.IsUnlocked(id))
             {
                 return 0;
             }
 
             var level = _state.Player.UpgradeLevel(id);
-            var most = Find(id).MaxLevel;
+            var most = _items.Find(id).MaxLevel;
             var money = _state.Player.Money;
             var count = 0;
             for (; level + count < most; count++)
@@ -56,29 +59,23 @@ namespace SkyCastle.Domain
 
         private double CostAt(string id, int level)
         {
-            var item = Find(id);
-            var cost = item.BaseCost * Math.Pow(item.CostGrowth, level);
-            var late = level - Rule(LateFromRule);
-            if (Rule(LateGrowthRule) > 0 && late > 0)
+            var cost = _items.Price(id, level);
+            var late = level - _items.Effect(LateFromRule);
+            if (_items.Effect(LateGrowthRule) > 0 && late > 0)
             {
-                cost *= Math.Pow(Rule(LateGrowthRule), late) * Math.Pow(1 + late / Rule(KneeRule), Rule(PowerRule));
+                cost *= Math.Pow(_items.Effect(LateGrowthRule), late) * Math.Pow(1 + late / _items.Effect(KneeRule), _items.Effect(PowerRule));
             }
 
-            return Math.Round(Math.Min(cost, Player.Limit));
+            return ItemBook.Round(cost);
         }
 
-        private double Rule(string id) => Find(id)?.EffectPerLevel ?? 0;
+        public bool IsMax(string id) => _state.Player.UpgradeLevel(id) >= _items.Find(id).MaxLevel;
 
-        /// <summary>최고 거리가 해금 거리에 닿았는가.</summary>
-        public bool IsUnlocked(string id) => _state.Player.Intel >= Find(id).UnlockIntel;
-
-        public bool IsMax(string id) => _state.Player.UpgradeLevel(id) >= Find(id).MaxLevel;
-
-        public bool CanBuy(string id) => IsUnlocked(id) && !IsMax(id) && _state.Player.Money >= Cost(id);
+        public bool CanBuy(string id) => _items.IsUnlocked(id) && !IsMax(id) && _state.Player.Money >= Cost(id);
 
         public bool TryBuy(string id)
         {
-            if (!IsUnlocked(id) || IsMax(id) || !_state.Player.TrySpend(Cost(id)))
+            if (!_items.IsUnlocked(id) || IsMax(id) || !_state.Player.TrySpend(Cost(id)))
             {
                 return false;
             }

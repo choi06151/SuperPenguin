@@ -1,6 +1,6 @@
 namespace SkyCastle.Domain
 {
-    /// <summary>인게임이 비행을 마치고 알리는 기록. 돈은 FlightRules가 계산한다.</summary>
+    /// <summary>인게임이 비행을 마치고 알리는 기록. 돈은 RewardRules가 계산한다.</summary>
     public readonly struct FlightReport
     {
         public FlightReport(double distance, double height, double turns, int loops, double loopGain, double skyGain, double rampGain, string landmark, BoostMeters boosts)
